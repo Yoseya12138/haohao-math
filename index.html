@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>昊昊高数刷题</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  options: {
+    skipHtmlTags: ['script','noscript','style','textarea','pre','code']
+  },
+  svg: { scale: 1.05 }
+};
+</script>
+<script src="mathjax/es5/tex-svg-full.js" async onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdn.bootcdn.net/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.js';s.onerror=function(){var t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js';document.head.appendChild(t);};document.head.appendChild(s);"></script>
+<style>
+:root{
+  --bg:#0f1115; --panel:#181b22; --panel2:#1f232c; --line:#2a2f3a;
+  --txt:#e8eaf0; --muted:#9aa3b2; --accent:#4f8cff; --accent2:#6ea8ff;
+  --ok:#3fb96f; --bad:#e05c5c; --warn:#e0a53c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+  background:var(--bg); color:var(--txt); line-height:1.6;
+  min-height:100vh; padding:0 0 60px;
+}
+header{
+  position:sticky; top:0; z-index:10; background:rgba(15,17,21,.92);
+  backdrop-filter:blur(8px); border-bottom:1px solid var(--line);
+  padding:16px 20px;
+}
+.header-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font-size:19px;font-weight:700}
+h1 .sub{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
+.progress-pill{font-size:13px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);padding:6px 12px;border-radius:20px}
+.progress-pill b{color:var(--accent2)}
+.wrap{max-width:960px;margin:0 auto;padding:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
+.intro h2{font-size:16px;margin-bottom:10px}
+.intro p{color:var(--muted);font-size:13.5px}
+.intro .rules{margin-top:10px;padding-left:18px;color:var(--muted);font-size:13px}
+.intro .rules li{margin-bottom:4px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:none;border-radius:10px;
+  padding:11px 20px;font-size:14.5px;font-weight:600;transition:.15s;
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2)}
+.btn-ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.bar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;margin:14px 0 6px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+.bar-label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.q{
+  border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px;
+  background:var(--panel);transition:border-color .2s;
+}
+.q.answered{border-color:#3a4a66}
+.q .qnum{font-size:12px;color:var(--muted);margin-bottom:8px;letter-spacing:.3px}
+.q .qtext{font-size:15.5px;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{
+  display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:9px;
+  background:var(--panel2);border:1px solid var(--line);cursor:pointer;transition:.12s;
+  font-size:14px;
+}
+.opt:hover{border-color:var(--accent)}
+.opt .key{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);font-weight:600}
+.opt.sel{border-color:var(--accent);background:rgba(79,140,255,.10)}
+.opt.sel .key{background:var(--accent);color:#fff;border-color:var(--accent)}
+.input-opt{flex:1;background:transparent;border:1px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--txt);font-size:14px}
+.input-opt:focus{outline:none;border-color:var(--accent)}
+.result-banner{border-radius:12px;padding:18px 20px;margin-bottom:16px;font-size:14px}
+.result-banner.good{background:rgba(63,185,111,.12);border:1px solid var(--ok);color:#c9f0d9}
+.result-banner.bad{background:rgba(224,92,92,.12);border:1px solid var(--bad);color:#ffd6d6}
+.result-banner.warn{background:rgba(224,165,60,.12);border:1px solid var(--warn);color:#ffe6bf}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+.stat .num{font-size:28px;font-weight:700;color:var(--accent2)}
+.stat .lbl{font-size:12px;color:var(--muted);margin-top:4px}
+.stat.ok .num{color:var(--ok)} .stat.bad .num{color:var(--bad)}
+.ring-wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.ring{position:relative;width:140px;height:140px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12.5px}
+td .tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:600}
+.tag.master{background:rgba(63,185,111,.15);color:var(--ok)}
+.tag.weak{background:rgba(224,92,92,.15);color:var(--bad)}
+.tag.part{background:rgba(224,165,60,.15);color:var(--warn)}
+.detail-ans{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.55}
+.ans-block{margin-top:12px;padding:12px 14px;background:var(--panel2);border-radius:9px;border-left:3px solid var(--accent);font-size:13px}
+.ans-block .right{color:var(--ok);font-weight:700}
+.ans-block .wrong{color:var(--bad);font-weight:700}
+.knowledge-hint{display:inline-block;margin-left:8px;font-size:11.5px;color:var(--accent2);background:rgba(79,140,255,.12);padding:1px 8px;border-radius:20px}
+.chapter{margin-bottom:6px}
+.chapter .ch-title{font-size:15px;font-weight:700;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.chapter .ch-title .rate{font-size:12px;color:var(--muted)}
+.collapse{max-height:0;overflow:hidden;transition:max-height .3s}
+.collapse.open{max-height:4000px}
+.muted{color:var(--muted)}
+.hidden{display:none}
+.ai-report{font-size:14px;line-height:1.75}
+.ai-report h3{font-size:15px;margin:16px 0 8px;color:var(--accent2)}
+.ai-report p{margin-bottom:8px;color:var(--txt)}
+.ai-report ul,.ai-report ol{margin:6px 0 10px 20px;color:var(--txt)}
+.ai-report li{margin-bottom:5px}
+.ai-report strong{color:var(--accent2)}
+.ai-report .hint-box{background:var(--panel2);border-left:3px solid var(--accent);border-radius:8px;padding:12px 14px;margin:10px 0}
+.center{text-align:center;padding:40px 20px}
+.center .big{font-size:20px;font-weight:700;margin-bottom:8px}
+.note{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* ===== 悬浮按钮组 ===== */
+.fab-group{position:fixed;right:24px;bottom:28px;z-index:9000;display:flex;flex-direction:column;gap:12px;align-items:center}
+.fab-btn{
+  width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;border:none;
+  cursor:pointer;font-size:24px;line-height:1;box-shadow:0 6px 20px rgba(0,0,0,.4);
+  display:flex;align-items:center;justify-content:center;transition:.18s;user-select:none;position:relative;
+}
+.fab-btn:hover{background:var(--accent2);transform:translateY(-3px)}
+.fab-btn.ai{background:var(--panel2);border:1px solid var(--line)}
+.fab-btn.ai:hover{background:var(--panel);border-color:var(--accent)}
+.fab-btn .tip{
+  position:absolute;right:64px;top:50%;transform:translateY(-50%);white-space:nowrap;
+  background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 10px;
+  font-size:12px;color:var(--txt);opacity:0;pointer-events:none;transition:.15s;
+}
+.fab-btn:hover .tip{opacity:1}
+
+/* ===== 演草本（可拖动浮窗） ===== */
+.scratch-win{
+  position:fixed;z-index:9500;width:460px;height:380px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;display:none;flex-direction:column;
+  overflow:hidden;box-shadow:0 12px 48px rgba(0,0,0,.5);resize:both;min-width:300px;min-height:240px;
+}
+.scratch-win.open{display:flex}
+.scratch-head{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);
+  flex-wrap:wrap;cursor:grab;user-select:none;flex:none;
+}
+.scratch-head:active{cursor:grabbing}
+.scratch-head .title{font-size:13px;font-weight:700;flex:1;white-space:nowrap}
+.scratch-tool{
+  display:inline-flex;align-items:center;gap:4px;cursor:pointer;border:none;border-radius:7px;
+  padding:4px 9px;font-size:12px;font-weight:600;background:var(--panel2);color:var(--txt);
+  border:1px solid var(--line);transition:.12s;white-space:nowrap;
+}
+.scratch-tool:hover{border-color:var(--accent)}
+.scratch-tool.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.scratch-tool.danger:hover{border-color:var(--bad);color:var(--bad)}
+.scratch-swatches{display:flex;gap:5px;align-items:center}
+.scratch-swatch{width:18px;height:18px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:.12s}
+.scratch-swatch:hover{transform:scale(1.2)}
+.scratch-swatch.active{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+.scratch-sizes{display:flex;gap:5px;align-items:center}
+.scratch-size{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid var(--line);background:var(--panel2);display:flex;align-items:center;justify-content:center;transition:.12s}
+.scratch-size:hover{border-color:var(--accent)}
+.scratch-size.active{border-color:var(--accent);background:rgba(79,140,255,.15)}
+.scratch-size i{display:block;border-radius:50%;background:var(--txt)}
+.scratch-stage{flex:1;position:relative;overflow:hidden;background:#f5f6f8;cursor:crosshair;touch-action:none}
+.scratch-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.scratch-close{background:transparent;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:2px 6px;line-height:1}
+.scratch-close:hover{color:var(--bad)}
+.scratch-min{background:transparent;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:2px 6px;line-height:1}
+.scratch-min:hover{color:var(--accent2)}
+
+/* ===== AI 配置弹窗（居中浮层，仅在需要时遮挡） ===== */
+.ai-modal-overlay{
+  position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.5);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.ai-modal-overlay.open{display:flex}
+.ai-modal{
+  width:min(520px,94vw);background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:22px;box-shadow:0 12px 48px rgba(0,0,0,.5);max-height:86vh;overflow:auto;
+}
+.ai-modal h3{font-size:16px;margin-bottom:6px}
+.ai-modal .sub{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+.ai-modal .field{margin-bottom:12px}
+.ai-modal .lbl{font-size:12px;color:var(--muted);margin-bottom:4px}
+.ai-modal input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--txt);font-size:13.5px}
+.ai-modal input:focus{outline:none;border-color:var(--accent)}
+.ai-modal .row{display:flex;gap:10px;margin-top:6px}
+.ai-modal .row .btn{flex:1}
+@media(max-width:640px){
+  h1{font-size:16px}
+  .qtext{font-size:14.5px}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1>昊昊高数刷题
+      <span class="sub">盲做模式 · 全部完成后出答案 · 进度自动记忆</span>
+    </h1>
+    <div class="progress-pill" id="pill">未开始</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- 开始页 -->
+  <div id="startView" class="card intro">
+    <h2>开始前必读</h2>
+    <p>本测评覆盖你《专升本高数》资料里的 <b>9 大章节、全部小知识点</b>，每题按对应「解题思路」设计。</p>
+    <ul class="rules">
+      <li>① <b>完全盲做</b>：题目<b>不标注</b>属于哪个知识点，做完前看不到任何知识点提示。</li>
+      <li>② 每个知识点出 <b>2~3 道题</b>，共 <b id="totalCount"></b> 题，全部<b>无序打乱</b>排列。</li>
+      <li>③ 全部做完后点击「交卷」统一出答案，并给出逐题解析与对应知识点。</li>
+      <li>④ 系统会按知识点统计你 <b>掌握了多少 / 没掌握多少</b>，并算出 <b>已会知识点占比</b>。</li>
+      <li>⑤ 你的作答进度会<b>自动保存</b>在浏览器里，刷新/下次打开可继续。</li>
+    </ul>
+    <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn btn-primary" id="btnStart">开始测评</button>
+      <button class="btn btn-ghost hidden" id="btnResume">继续上次进度</button>
+      <button class="btn btn-ghost hidden" id="btnReset">清空重来</button>
+    </div>
+    <div class="note" id="resumeNote"></div>
+  </div>
+
+  <!-- 答题页 -->
+  <div id="quizView" class="hidden">
+    <div class="toolbar">
+      <span class="muted" id="quizMeta" style="font-size:13px"></span>
+      <span style="flex:1"></span>
+      <button class="btn btn-ghost" id="btnSave" style="font-size:13px;padding:8px 14px">保存进度</button>
+    </div>
+    <div class="bar"><i id="barFill" style="width:0%"></i></div>
+    <div class="bar-label"><span id="answeredInfo">已答 0 / 0</span><span id="pctInfo">0%</span></div>
+    <div id="questionList"></div>
+    <div style="margin-top:6px;display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn btn-primary" id="btnSubmit">交卷 · 看答案</button>
+      <span class="muted" style="font-size:12.5px;align-self:center" id="submitHint">未答完也可交卷，未作答的题按「未掌握」计入</span>
+    </div>
+  </div>
+
+  <!-- 结果页 -->
+  <div id="resultView" class="hidden">
+    <div class="card" id="resultSummary"></div>
+    <div class="card" id="aiPanel">
+      <h2 style="font-size:16px;margin-bottom:6px">🤖 AI 智能分析</h2>
+      <p class="muted" style="font-size:13px;margin-bottom:14px">基于你的错题与薄弱知识点，生成个性化诊断报告与补强建议。</p>
+      <div id="aiConfig">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+          <div>
+            <div class="muted" style="font-size:12px;margin-bottom:4px">API 地址（OpenAI 兼容）</div>
+            <input class="input-opt" id="aiBase" type="text" value="https://api.deepseek.com/v1" placeholder="https://api.deepseek.com/v1" style="width:100%">
+          </div>
+          <div>
+            <div class="muted" style="font-size:12px;margin-bottom:4px">模型名称</div>
+            <input class="input-opt" id="aiModel" type="text" value="deepseek-chat" placeholder="deepseek-chat" style="width:100%">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end">
+          <div>
+            <div class="muted" style="font-size:12px;margin-bottom:4px">API Key</div>
+            <input class="input-opt" id="aiKey" type="password" value="" placeholder="sk-..." style="width:100%">
+          </div>
+          <button class="btn btn-primary" id="btnAiGen" style="white-space:nowrap">生成 AI 分析报告</button>
+        </div>
+        <div class="note" style="margin-top:8px">配置会保存在本机浏览器，不会上传到任何服务器；接口仅由你的浏览器直接请求。</div>
+      </div>
+      <div id="aiLoading" class="hidden" style="text-align:center;padding:20px;color:var(--muted)">AI 分析中，请稍候…</div>
+      <div id="aiReport" class="hidden"></div>
+    </div>
+    <div class="card" id="resultBreakdown"></div>
+    <div class="center">
+      <button class="btn btn-primary" id="btnAgain">重新测评（打乱重做）</button>
+      <button class="btn btn-ghost" id="btnReset2" style="margin-left:10px">清空记录</button>
+    </div>
+  </div>
+</div>
+
+<!-- 悬浮按钮组 -->
+<div class="fab-group">
+  <button class="fab-btn ai" id="aiFab" title="配置 AI">
+    🤖<span class="tip">配置 AI</span>
+  </button>
+  <button class="fab-btn" id="scratchFab" title="演草本（涂鸦计算）">
+    ✏️<span class="tip">演草本</span>
+  </button>
+</div>
+
+<!-- 演草本：可拖动浮窗 -->
+<div class="scratch-win" id="scratchWin">
+  <div class="scratch-head" id="scratchHead">
+    <span class="title">📝 演草本</span>
+    <button class="scratch-tool active" id="scrPen" title="画笔">✏️ 画笔</button>
+    <button class="scratch-tool" id="scrEraser" title="橡皮擦">🧽 橡皮</button>
+    <span class="scratch-swatches" id="scratchColors">
+      <span class="scratch-swatch active" data-c="#1a1a1a" style="background:#1a1a1a"></span>
+      <span class="scratch-swatch" data-c="#e05c5c" style="background:#e05c5c"></span>
+      <span class="scratch-swatch" data-c="#4f8cff" style="background:#4f8cff"></span>
+      <span class="scratch-swatch" data-c="#3fb96f" style="background:#3fb96f"></span>
+      <span class="scratch-swatch" data-c="#e0a53c" style="background:#e0a53c"></span>
+    </span>
+    <span class="scratch-sizes" id="scratchSizes">
+      <span class="scratch-size active" data-s="2"><i style="width:4px;height:4px"></i></span>
+      <span class="scratch-size" data-s="5"><i style="width:8px;height:8px"></i></span>
+      <span class="scratch-size" data-s="10"><i style="width:14px;height:14px"></i></span>
+      <span class="scratch-size" data-s="18"><i style="width:22px;height:22px"></i></span>
+    </span>
+    <button class="scratch-tool danger" id="scrClear">🗑 清空</button>
+    <button class="scratch-min" id="scrMin" title="收起">—</button>
+    <button class="scratch-close" id="scrClose" title="关闭">✕</button>
+  </div>
+  <div class="scratch-stage" id="scratchStage">
+    <canvas id="scratchCanvas"></canvas>
+  </div>
+</div>
+
+<!-- AI 配置弹窗 -->
+<div class="ai-modal-overlay" id="aiModalOverlay">
+  <div class="ai-modal">
+    <h3>🤖 AI 智能分析配置</h3>
+    <p class="sub">填好接口信息，交卷后即可生成个性化诊断报告。配置保存在本机浏览器。</p>
+    <div class="field">
+      <div class="lbl">API 地址（OpenAI 兼容）</div>
+      <input id="aiBaseModal" type="text" value="https://api.deepseek.com/v1" placeholder="https://api.deepseek.com/v1">
+    </div>
+    <div class="field">
+      <div class="lbl">模型名称</div>
+      <input id="aiModelModal" type="text" value="deepseek-chat" placeholder="deepseek-chat">
+    </div>
+    <div class="field">
+      <div class="lbl">API Key</div>
+      <input id="aiKeyModal" type="password" value="" placeholder="sk-...">
+    </div>
+    <div class="row">
+      <button class="btn btn-primary" id="aiSaveModal">保存配置</button>
+      <button class="btn btn-ghost" id="aiCancelModal">取消</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ 题库 ============ */
+/* 每个知识点：id、name、chapter、points(解题思路)、questions(2-3道) */
+/* 题目字段：q(题干)、opts(选项数组，空则填空)、ans(答案索引或字符串)、explain(解析) */
+
+const DATA = [
+{ chapter:"一、函数", points:[
+  { id:"f1", name:"分式定义域", tip:"分母不为0：分母=0的点从定义域中挖掉",
+    questions:[
+      {q:"函数 y = 1/(x-3) 的定义域是（　）", opts:["x≠3","x≥3","x>3","全体实数"], ans:0,
+       explain:"分母 x-3≠0，故 x≠3。"},
+      {q:"函数 y = 1/(x²-1) 的定义域是（　）", opts:["x≠±1","x≠1","x>1","全体实数"], ans:0,
+       explain:"分母 x²-1≠0，即 (x-1)(x+1)≠0，故 x≠±1。"}
+    ]},
+  { id:"f2", name:"根式定义域", tip:"偶次根号下≥0（开偶次方根内非负）",
+    questions:[
+      {q:"函数 y = √(x-2) 的定义域是（　）", opts:["x≥2","x>2","x≤2","全体实数"], ans:0,
+       explain:"偶次根号内 x-2≥0，故 x≥2。"},
+      {q:"函数 y = √(4-x²) 的定义域是（　）", opts:["-2≤x≤2","x≥2","x≤-2","0≤x≤2"], ans:0,
+       explain:"4-x²≥0，即 x²≤4，故 -2≤x≤2。"}
+    ]},
+  { id:"f3", name:"对数定义域", tip:"对数真数>0（含 ln、log）",
+    questions:[
+      {q:"函数 y = ln(x-1) 的定义域是（　）", opts:["x>1","x≥1","x<1","x≠1"], ans:0,
+       explain:"对数真数 x-1>0，故 x>1。"},
+      {q:"函数 y = lg(x²-4) 的定义域是（　）", opts:["x>2 或 x<-2","x>2","-2<x<2","x>0"], ans:0,
+       explain:"真数 x²-4>0，即 x²>4，故 x>2 或 x<-2。"}
+    ]},
+  { id:"f4", name:"三角与反三角定义域", tip:"tan x≠π/2+kπ、cot x≠kπ；arcsin/arccos 自变量∈[-1,1]",
+    questions:[
+      {q:"函数 y = arcsin(x-2) 的定义域是（　）", opts:["1≤x≤3","-1≤x≤1","2≤x≤3","x≥2"], ans:0,
+       explain:"arcsin 要求 -1≤x-2≤1，解得 1≤x≤3。"},
+      {q:"函数 y = tan x 的定义域是（　）", opts:["x≠π/2+kπ","x≠kπ","全体实数","x>0"], ans:0,
+       explain:"tan x 在 x=π/2+kπ 处无定义（cos x=0）。"}
+    ]},
+  { id:"f5", name:"抽象函数定义域", tip:"抽象函数定义域看 x 本身；相同对应法则下括号内整体范围相同",
+    questions:[
+      {q:"已知 f(x) 的定义域为 [0,2]，则 f(x²) 的定义域为（　）", opts:["[-√2,√2]","[0,4]","[0,√2]","[-2,2]"], ans:0,
+       explain:"f 括号内范围相同：0≤x²≤2，解得 -√2≤x≤√2。"},
+      {q:"已知 f(x+1) 的定义域为 [0,1]，则 f(x) 的定义域为（　）", opts:["[1,2]","[0,1]","[-1,0]","[0,2]"], ans:0,
+       explain:"f(x+1) 定义域 [0,1] 指 x∈[0,1]，故 x+1∈[1,2]，即 f 的定义域为 [1,2]。"}
+    ]},
+  { id:"f6", name:"相同函数判定", tip:"先看定义域（原型是否一致），再看对应法则（变形是否等价）",
+    questions:[
+      {q:"下列各组函数中，表示同一函数的是（　）", opts:["f(x)=x 与 g(x)=(√x)²","f(x)=√(x²) 与 g(x)=|x|","f(x)=ln x² 与 g(x)=2ln x","f(x)=x 与 g(x)=x²/x"], ans:1,
+       explain:"A 定义域不同(g 需 x≥0)；C 定义域不同(ln x² 为 x≠0，2ln x 为 x>0)；D 定义域不同(g 需 x≠0)；B 定义域均为全体实数且 √(x²)=|x|，相同。"},
+      {q:"f(x)=ln x² 与 g(x)=2ln|x| 是否表示同一函数？", opts:["是","否"], ans:0,
+       explain:"两者定义域均为 x≠0，且 ln x²=2ln|x|，定义域与法则都相同，是同一函数。"}
+    ]},
+  { id:"f7", name:"反函数", tip:"由原式解出 x=…y，再把 x、y 互换；互为反函数图像关于 y=x 对称",
+    questions:[
+      {q:"函数 y = 2x-1 的反函数是（　）", opts:["y=(x+1)/2","y=(x-1)/2","y=2x+1","y=(1-x)/2"], ans:0,
+       explain:"由 y=2x-1 解出 x=(y+1)/2，互换 x、y 得 y=(x+1)/2。"},
+      {q:"函数 y = 1/(x-1) 的反函数是（　）", opts:["y=1+1/x","y=1/x - 1","y=x+1","y=1/(x+1)"], ans:0,
+       explain:"由 y=1/(x-1) 得 x-1=1/y，x=1+1/y，互换得 y=1+1/x。"},
+      {q:"函数与其反函数的图像关于直线（　）对称", opts:["y=x","x 轴","y 轴","y=-x"], ans:0,
+       explain:"互为反函数的两个函数图像关于直线 y=x 对称。"}
+    ]},
+  { id:"f8", name:"函数表达式-代入法", tip:"直接代入法：把括号内的整体替换到表达式中的 x",
+    questions:[
+      {q:"已知 f(x)=x²+1，则 f(2x)=（　）", opts:["4x²+1","2x²+1","x²+4","4x²+2"], ans:0,
+       explain:"代入法：把 x 替换为 2x，f(2x)=(2x)²+1=4x²+1。"},
+      {q:"已知 f(x)=3x-2，则 f(x+1)=（　）", opts:["3x+1","3x-1","3x+3","3x-3"], ans:0,
+       explain:"f(x+1)=3(x+1)-2=3x+1。"}
+    ]},
+  { id:"f9", name:"函数表达式-配凑与换元", tip:"配凑法/换元法（设 t 解出 x 代入）",
+    questions:[
+      {q:"已知 f(x+1)=x²+2x+2，则 f(x)=（　）", opts:["x²+1","x²+2","x²-1","x²+2x"], ans:0,
+       explain:"配凑法：x²+2x+2=(x+1)²+1，把 x+1 替换为 x 得 f(x)=x²+1。"},
+      {q:"已知 f(1/x)=x/(1+x)，则 f(x)=（　）", opts:["1/(1+x)","x/(1+x)","1/x","(1+x)/x"], ans:0,
+       explain:"换元法：设 t=1/x，则 x=1/t，f(t)=(1/t)/(1+1/t)=1/(t+1)，故 f(x)=1/(1+x)。"}
+    ]},
+  { id:"f10", name:"函数奇偶性判定", tip:"奇函数关于原点对称、偶函数关于 y 轴对称；用 f(-x) 与 ±f(x) 的关系判定",
+    questions:[
+      {q:"函数 f(x)=x³+sin x 是（　）", opts:["奇函数","偶函数","非奇非偶","既是奇又是偶"], ans:0,
+       explain:"x³ 和 sin x 都是奇函数，奇+奇=奇，故 f(x) 为奇函数。"},
+      {q:"函数 f(x)=x²·cos x 是（　）", opts:["偶函数","奇函数","非奇非偶","无法判定"], ans:0,
+       explain:"x² 是偶函数、cos x 是偶函数，偶×偶=偶，故为偶函数。"},
+      {q:"若 f(x) 为奇函数，则 f(x)+f(-x)=（　）", opts:["0","2f(x)","-2f(x)","f(x)"], ans:0,
+       explain:"奇函数满足 f(-x)=-f(x)，故 f(x)+f(-x)=f(x)-f(x)=0。"}
+    ]},
+  { id:"f11", name:"奇偶性运算与复合", tip:"奇+奇=奇、偶+偶=偶、奇×奇=偶、偶×偶=偶、奇×偶=奇；复合函数看内外层",
+    questions:[
+      {q:"奇函数与偶函数的乘积是（　）", opts:["奇函数","偶函数","非奇非偶","无法判定"], ans:0,
+       explain:"奇×偶=奇（如 x·cos x 为奇函数）。"},
+      {q:"f(x)=x·sin x 是（　）", opts:["偶函数","奇函数","非奇非偶","无法判定"], ans:0,
+       explain:"x 是奇函数、sin x 是奇函数，奇×奇=偶，故为偶函数。"}
+    ]}
+]},
+{ chapter:"二、极限", points:[
+  { id:"l1", name:"数列极限的性质", tip:"收敛必有界、有界不一定收敛、无界必无极限、单调有界必有极限；改变有限项极限值不变",
+    questions:[
+      {q:"关于数列极限，下列说法正确的是（　）", opts:["单调有界数列一定收敛","有界数列一定收敛","收敛数列不一定有界","无界数列可能有极限"], ans:0,
+       explain:"单调有界必收敛是重要定理；收敛必有界、无界必无极限。"},
+      {q:"有界数列（　）", opts:["不一定收敛","一定收敛","一定发散","无极限"], ans:0,
+       explain:"有界只是收敛的必要条件而非充分条件，如 {(-1)ⁿ} 有界但不收敛。"}
+    ]},
+  { id:"l2", name:"数列极限计算", tip:"直接代入/分子分母同除最高次项/夹逼",
+    questions:[
+      {q:"lim(n→∞) (2n+3)/(3n-1) =（　）", opts:["2/3","1","2","3/2"], ans:0,
+       explain:"分子分母同除以 n：(2+3/n)/(3-1/n)→2/3。"},
+      {q:"lim(n→∞) (n²+1)/(n³+n) =（　）", opts:["0","1","∞","1/2"], ans:0,
+       explain:"分子次数2<分母次数3，极限为0。"},
+      {q:"lim(n→∞) (1/n)·sin n =（　）", opts:["0","1","不存在","∞"], ans:0,
+       explain:"sin n 有界，1/n→0，有界×无穷小=0。"}
+    ]},
+  { id:"l3", name:"左右极限-绝对值与分段", tip:"绝对值、分段函数分段点、指数函数无穷次方需分左右极限",
+    questions:[
+      {q:"函数 f(x)=|x|/x 在 x=0 处（　）", opts:["左右极限不等，极限不存在","极限为1","极限为-1","极限为0"], ans:0,
+       explain:"x→0⁺ 时 |x|/x=1，x→0⁻ 时 |x|/x=-1，左右极限不等，极限不存在。"},
+      {q:"f(x)=x/|x| 在 x=0 处的左极限是（　）", opts:["-1","1","0","不存在"], ans:0,
+       explain:"x→0⁻ 时 |x|=-x，x/|x|=x/(-x)=-1。"}
+    ]},
+  { id:"l4", name:"左右极限-arctan与指数", tip:"arctan x 趋于+∞/ -∞ 极限不同；a^x 的 x→+∞ 与 x→-∞ 结果不同",
+    questions:[
+      {q:"x→∞ 时，arctan x 的极限（　）", opts:["左右极限不同，极限不存在","为 π/2","为 -π/2","为 0"], ans:0,
+       explain:"x→+∞ 时 arctan x→π/2，x→-∞ 时→-π/2，左右极限不同，极限不存在。"},
+      {q:"当 x→+∞ 时，e^x 的极限是（　）", opts:["+∞","0","1","e"], ans:0,
+       explain:"e^x 随 x→+∞ 趋于 +∞。"}
+    ]},
+  { id:"l5", name:"无穷小与无穷大", tip:"极限为∞称无穷大、极限为0称无穷小；无穷小的四则运算",
+    questions:[
+      {q:"当 x→0 时，下列是无穷小的是（　）", opts:["x²","1/x","ln x","e^x"], ans:0,
+       explain:"x→0 时 x²→0 是无穷小；1/x→∞ 是无穷大。"},
+      {q:"两个无穷小之和是（　）", opts:["无穷小","无穷大","常数","无法确定"], ans:0,
+       explain:"无穷小+无穷小=无穷小。"},
+      {q:"无穷小与有界函数的乘积是（　）", opts:["无穷小","无穷大","有界","无法确定"], ans:0,
+       explain:"无穷小×有界=无穷小，这是重要结论。"}
+    ]},
+  { id:"l6", name:"无穷小的比较", tip:"比值0为高阶、比值∞为低阶、比值非零常数C为同阶、比值1为等价",
+    questions:[
+      {q:"当 x→0 时，x² 是 x 的（　）无穷小", opts:["高阶","低阶","同阶","等价"], ans:0,
+       explain:"lim(x²/x)=lim x=0，比值为0，故 x² 是 x 的高阶无穷小。"},
+      {q:"当 x→0 时，sin x 与 x 的关系是（　）", opts:["等价","sin x 是 x 的高阶无穷小","sin x 是 x 的低阶无穷小","无关系"], ans:0,
+       explain:"lim(sin x/x)=1，比值为1，故 sin x 与 x 等价。"}
+    ]},
+  { id:"l7", name:"等价无穷小替换", tip:"sin x~x、tan x~x、arcsin x~x、arctan x~x、ln(1+x)~x、e^x-1~x、1-cos x~x²/2、x-sin x~x³/6",
+    questions:[
+      {q:"当 x→0 时，与 x 等价的是（　）", opts:["ln(1+x)","1-cos x","x²","√x"], ans:0,
+       explain:"ln(1+x)~x；1-cos x~x²/2，x² 是高阶无穷小。"},
+      {q:"lim(x→0) (1-cos x)/x² =（　）", opts:["1/2","1","0","2"], ans:0,
+       explain:"1-cos x~x²/2，故极限为 (x²/2)/x²=1/2。"}
+    ]},
+  { id:"l8", name:"极限运算规律", tip:"常数/无穷=0、有界/无穷=0、0×有界=0、0×常数=0",
+    questions:[
+      {q:"lim(x→∞) (sin x)/x =（　）", opts:["0","1","∞","不存在"], ans:0,
+       explain:"sin x 有界(|sin x|≤1)，x→∞，有界/无穷=0。"},
+      {q:"lim(x→∞) 3/x =（　）", opts:["0","3","∞","1"], ans:0,
+       explain:"常数/无穷=0。"}
+    ]},
+  { id:"l9", name:"未定式-抓大头", tip:"∞/∞型抓大头：分子分母同除最高次项，比较次数与系数",
+    questions:[
+      {q:"lim(x→∞) (2x³+3x)/(x³-1) =（　）", opts:["2","0","∞","1/2"], ans:0,
+       explain:"分子分母最高次都是 x³，系数比为 2/1=2。"},
+      {q:"lim(x→∞) (x²+1)/(x³+x) =（　）", opts:["0","1","∞","1/2"], ans:0,
+       explain:"分子次数2<分母次数3，极限为0。"}
+    ]},
+  { id:"l10", name:"未定式-因式分解与有理化", tip:"0/0型：因式分解约去零因子，或分子分母有理化",
+    questions:[
+      {q:"lim(x→1) (x²-1)/(x-1) =（　）", opts:["2","0","1","不存在"], ans:0,
+       explain:"因式分解：(x²-1)/(x-1)=(x+1)(x-1)/(x-1)=x+1，代入 x=1 得 2。"},
+      {q:"lim(x→0) (√(1+x)-1)/x =（　）", opts:["1/2","1","0","2"], ans:0,
+       explain:"分子有理化：[(√(1+x)-1)(√(1+x)+1)]/[x(√(1+x)+1)]=x/[x(√(1+x)+1)]→1/2。"}
+    ]},
+  { id:"l11", name:"两个重要极限", tip:"第一重要极限 lim(sin x/x)=1（x→0）；第二重要极限 lim(1+1/x)^x=e（x→∞）",
+    questions:[
+      {q:"lim(x→0) sin(2x)/x =（　）", opts:["2","1","0","1/2"], ans:0,
+       explain:"sin(2x)/x=2·[sin(2x)/(2x)]→2×1=2。"},
+      {q:"lim(x→∞) (1+1/x)^x =（　）", opts:["e","1","0","∞"], ans:0,
+       explain:"第二重要极限 $\\lim(1+\\frac{1}{x})^x=e$。"},
+      {q:"lim(x→0) (1+x)^(1/x) =（　）", opts:["e","1","0","∞"], ans:0,
+       explain:"第二重要极限的等价形式 $\\lim(1+x)^{1/x}=e$。"}
+    ]},
+  { id:"l12", name:"洛必达法则", tip:"0/0 或 ∞/∞ 型可洛必达：分子分母分别求导再求极限",
+    questions:[
+      {q:"lim(x→0) (e^x-1)/x 可用洛必达求得（　）", opts:["1","0","e","∞"], ans:0,
+       explain:"0/0型，洛必达：lim (e^x)/1=1。"},
+      {q:"lim(x→0) (sin x - x)/x³ 用洛必达（或等价无穷小）得（　）", opts:["-1/6","0","1/6","1"], ans:0,
+       explain:"sin x-x~-x³/6，故极限为 -1/6。"}
+    ]},
+  { id:"l13", name:"极限的反问题", tip:"已知极限为常数求参数：分母为0则分子必为0；分子次数≤分母次数",
+    questions:[
+      {q:"已知 lim(x→1) (x²+ax+b)/(x-1) = 3，则 a+b 的值为（　）", opts:["-1","1","0","3"], ans:0,
+       explain:"分母 x-1 在 x→1 时为0，极限为常数则分子必为0：1+a+b=0。由结果3设分子=(x-1)(x+2)=x²+x-2，故 a=1,b=-2，a+b=-1。"},
+      {q:"lim(x→∞) (ax²+x)/(x²+1) 存在且为常数，则 a 可为（　）", opts:["任意常数","仅0","仅1","不存在这样的a"], ans:0,
+       explain:"分子分母同次，极限为 a，a 为任意常数均可使极限存在。"}
+    ]},
+  { id:"l14", name:"渐近线", tip:"水平渐近线：x→∞ 时 f(x)→A，则 y=A；垂直渐近线：x 趋于无意义点 f(x)→∞",
+    questions:[
+      {q:"函数 y=1/x 的水平渐近线是（　）", opts:["y=0","x=0","y=x","无"], ans:0,
+       explain:"x→∞ 时 1/x→0，故 y=0 为水平渐近线。"},
+      {q:"函数 y=1/(x-2) 的垂直渐近线是（　）", opts:["x=2","y=2","x=0","y=0"], ans:0,
+       explain:"x→2 时 1/(x-2)→∞，故 x=2 为垂直渐近线。"}
+    ]},
+  { id:"l15", name:"连续的定义", tip:"连续满足：有函数值、有极限值、函数值=极限值",
+    questions:[
+      {q:"函数 f(x) 在 x₀ 连续需满足（　）", opts:["f(x₀)=lim f(x)","仅 f(x₀) 存在","仅极限存在","以上都不是"], ans:0,
+       explain:"连续需同时满足：有函数值、有极限值、且函数值=极限值。"},
+      {q:"若 f(x) 在 x₀ 处左右极限相等且等于 f(x₀)，则 f(x) 在 x₀ 处（　）", opts:["连续","不连续","间断","无法判断"], ans:0,
+       explain:"这就是连续的定义。"}
+    ]},
+  { id:"l16", name:"间断点分类", tip:"第一类(可去/跳跃)、第二类(无穷/振荡)；可去：极限存在但≠函数值；跳跃：左右极限不等",
+    questions:[
+      {q:"函数 f(x)=1/x 在 x=0 处的间断点类型是（　）", opts:["无穷间断点","可去间断点","跳跃间断点","振荡间断点"], ans:0,
+       explain:"x→0 时 1/x→∞，为无穷间断点（第二类）。"},
+      {q:"若 f(x) 在 x₀ 处左右极限相等但不等于 f(x₀)，则 x₀ 是（　）", opts:["可去间断点","跳跃间断点","无穷间断点","连续点"], ans:0,
+       explain:"左右极限相等（极限存在）但≠函数值，是可去间断点。"},
+      {q:"f(x) 在 x₀ 处左右极限都存在但不相等，则 x₀ 是（　）", opts:["跳跃间断点","可去间断点","无穷间断点","连续点"], ans:0,
+       explain:"左右极限不等，是跳跃间断点（第一类）。"}
+    ]}
+]},
+{ chapter:"三、导数", points:[
+  { id:"d1", name:"导数定义式", tip:"f'(x₀)=lim(Δx→0) [f(x₀+Δx)-f(x₀)]/Δx；凑成定义式、公式法",
+    questions:[
+      {q:"利用导数定义，f'(x₀)=（　）", opts:["lim(Δx→0) [f(x₀+Δx)-f(x₀)]/Δx","lim [f(x₀)-f(x₀-Δx)]","f(x₀+Δx)","lim f(x₀)/Δx"], ans:0,
+       explain:"导数定义式：f'(x₀)=lim(Δx→0) [f(x₀+Δx)-f(x₀)]/Δx。"},
+      {q:"lim(h→0) [f(x₀+h)-f(x₀)]/h 表示（　）", opts:["f'(x₀)","f(x₀)","f''(x₀)","0"], ans:0,
+       explain:"这就是 f(x₀) 的导数定义式。"}
+    ]},
+  { id:"d2", name:"可导与连续的关系", tip:"可导必连续，连续不一定可导；某点可导⇔左右导数存在且相等",
+    questions:[
+      {q:"若 f(x) 在 x₀ 处可导，则 f(x) 在 x₀ 处（　）", opts:["一定连续","一定不连续","可能连续","与连续性无关"], ans:0,
+       explain:"可导必连续（连续不一定可导）。"},
+      {q:"f(x) 在 x₀ 处连续，则 f(x) 在 x₀ 处（　）", opts:["不一定可导","一定可导","一定不可导","无法讨论"], ans:0,
+       explain:"连续是可导的必要非充分条件，如 y=|x| 在 x=0 连续但不可导。"}
+    ]},
+  { id:"d3", name:"基本求导公式", tip:"幂函数、指数、对数、三角、反三角的求导公式",
+    questions:[
+      {q:"函数 y=x³ 的导数 y'=（　）", opts:["3x²","x²","3x","x³/3"], ans:0,
+       explain:"幂函数求导公式 (xⁿ)'=n·xⁿ⁻¹，故 (x³)'=3x²。"},
+      {q:"函数 y=ln x 的导数 y'=（　）", opts:["1/x","x","ln x","-1/x"], ans:0,
+       explain:"(ln x)'=1/x。"},
+      {q:"函数 y=cos x 的导数 y'=（　）", opts:["-sin x","sin x","cos x","-cos x"], ans:0,
+       explain:"(cos x)'=-sin x。"}
+    ]},
+  { id:"d4", name:"四则运算求导", tip:"(u±v)'=u'±v'、(uv)'=u'v+uv'、(u/v)'=(u'v-uv')/v²",
+    questions:[
+      {q:"y=x·sin x 的导数 y'=（　）", opts:["sin x + x·cos x","cos x","sin x - x·cos x","x·cos x"], ans:0,
+       explain:"乘法法则：前导后不导+前不导后导 = 1·sin x + x·cos x。"},
+      {q:"y=x/e^x 的导数（用商法则）在 x=0 处的值是（　）", opts:["1","0","e","-1"], ans:0,
+       explain:"y'=(1·e^x-x·e^x)/(e^x)²=(1-x)/e^x，x=0 时=1。"}
+    ]},
+  { id:"d5", name:"复合函数求导", tip:"链式法则：外层求导乘内层求导，层层相乘",
+    questions:[
+      {q:"y=sin(x²) 的导数 y'=（　）", opts:["2x·cos(x²)","cos(x²)","2x·sin(x²)","cos(2x)"], ans:0,
+       explain:"外层 sin 求导得 cos(x²)，再乘内层 x² 的导数 2x，得 2x·cos(x²)。"},
+      {q:"y=ln(sin x) 的导数 y'=（　）", opts:["cot x","tan x","1/sin x","cos x"], ans:0,
+       explain:"y'=(1/sin x)·cos x=cot x。"}
+    ]},
+  { id:"d6", name:"隐函数求导", tip:"两边同时求导、遇 y 当复合函数保留 y'、整理出 y'；或公式法 y'=-F'x/F'y",
+    questions:[
+      {q:"由 x²+y²=1 确定的隐函数，y'=（　）", opts:["-x/y","x/y","-y/x","y/x"], ans:0,
+       explain:"两边求导：2x+2y·y'=0，得 y'=-x/y。"},
+      {q:"由 e^y=xy 确定的隐函数，求 y'（　）", opts:["y/(e^y - x)","x/(e^y - y)","y/(e^y - 1)","(e^y-x)/y"], ans:0,
+       explain:"两边求导：e^y·y'=y+x·y'，整理得 y'(e^y - x)=y，y'=y/(e^y - x)。"}
+    ]},
+  { id:"d7", name:"参数方程求导", tip:"一阶 dy/dx=(dy/dt)/(dx/dt)",
+    questions:[
+      {q:"参数方程 x=t², y=t³，则 dy/dx=（　）", opts:["(3/2)t","(2/3)t","3t","(3/2)t²"], ans:0,
+       explain:"dy/dt=3t²，dx/dt=2t，dy/dx=(3t²)/(2t)=(3/2)t。"},
+      {q:"参数方程 x=cos t, y=sin t，则 dy/dx=（　）", opts:["-cot t","-tan t","tan t","cot t"], ans:0,
+       explain:"dy/dt=cos t，dx/dt=-sin t，dy/dx=cos t/(-sin t)=-cot t。"}
+    ]},
+  { id:"d8", name:"对数求导法", tip:"两边取 ln→用对数运算律化简→两边求导（适用于幂指函数、连乘除）",
+    questions:[
+      {q:"求 y=x^x (x>0) 的导数，正确方法是（　）", opts:["两边取 ln 后求导","直接 y'=x·x^(x-1)","y'=x^x·ln x","无法求"], ans:0,
+       explain:"幂指函数需两边取对数：ln y=x·ln x，再求导。"},
+      {q:"y=x^x 的导数 y'=（　）", opts:["x^x(ln x+1)","x^x·ln x","x·x^(x-1)","x^x"], ans:0,
+       explain:"ln y=x ln x，y'/y=ln x+1，y'=x^x(ln x+1)。"}
+    ]},
+  { id:"d9", name:"高阶导数", tip:"背公式、找规律（e^x、sin/cos 循环、幂函数）",
+    questions:[
+      {q:"函数 y=e^x 的 n 阶导数 y⁽ⁿ⁾=（　）", opts:["e^x","n·e^x","x^n·e^x","n!·e^x"], ans:0,
+       explain:"e^x 的任意阶导数都是 e^x。"},
+      {q:"函数 y=sin x 的二阶导数是（　）", opts:["-sin x","cos x","sin x","-cos x"], ans:0,
+       explain:"(sin x)'=cos x，(cos x)'=-sin x，故二阶为 -sin x。"}
+    ]},
+  { id:"d10", name:"切线方程与法线", tip:"切线斜率=f'(x₀)，法线斜率=-1/f'(x₀)",
+    questions:[
+      {q:"曲线 y=x² 在点 (1,1) 处的切线斜率是（　）", opts:["2","1","0","-1"], ans:0,
+       explain:"y'=2x，在 x=1 处斜率=2。"},
+      {q:"曲线 y=x² 在点 (1,1) 处切线方程为（　）", opts:["y=2x-1","y=x","y=2x+1","y=-2x+3"], ans:0,
+       explain:"斜率 k=2，过点(1,1)，切线 y-1=2(x-1)，即 y=2x-1。"},
+      {q:"曲线 y=x³ 在点 (1,1) 处法线的斜率是（　）", opts:["-1/3","3","1/3","-3"], ans:0,
+       explain:"y'=3x²，在 x=1 处切线斜率 3，法线斜率=-1/3。"}
+    ]},
+  { id:"d11", name:"微分", tip:"dy=y'dx；近似值公式 f(x₀+Δx)≈f(x₀)+f'(x₀)Δx",
+    questions:[
+      {q:"若 y=x²，则 dy=（　）", opts:["2x·dx","x²·dx","2x","dx"], ans:0,
+       explain:"dy=y'dx=2x·dx。"},
+      {q:"函数 y=f(x) 在 x₀ 处的微分 dy 等于（　）", opts:["f'(x₀)dx","f(x₀)dx","f'(x₀)","f(x₀)"], ans:0,
+       explain:"微分的定义 dy=f'(x₀)dx。"}
+    ]}
+]},
+{ chapter:"四、导数的应用", points:[
+  { id:"a1", name:"罗尔定理", tip:"闭区间连续+开区间可导+端点值相等→存在 f'(ξ)=0",
+    questions:[
+      {q:"罗尔定理的三个条件是（　）", opts:["连续、可导、端点值相等","连续、可导","端点值相等","可导、端点值相等"], ans:0,
+       explain:"罗尔定理要求：[a,b]连续、(a,b)内可导、且 f(a)=f(b)。"},
+      {q:"若 f(x) 在 [a,b] 连续、(a,b) 可导且 f(a)=f(b)，则存在 ξ∈(a,b) 使（　）", opts:["f'(ξ)=0","f(ξ)=0","f'(ξ)=1","f'(ξ)不存在"], ans:0,
+       explain:"罗尔定理结论：存在 ξ 使 f'(ξ)=0。"}
+    ]},
+  { id:"a2", name:"拉格朗日中值定理", tip:"闭连开导→存在 ξ 使 f'(ξ)=(f(b)-f(a))/(b-a)",
+    questions:[
+      {q:"拉格朗日中值定理的结论是存在 ξ 使得（　）", opts:["$f'(\\xi)=\\frac{f(b)-f(a)}{b-a}$","$f'(\\xi)=0$","$f(\\xi)=0$","$f'(\\xi)=f(b)-f(a)$"], ans:0,
+       explain:"拉格朗日：$f'(\\xi)=\\frac{f(b)-f(a)}{b-a}$。"},
+      {q:"若 f(a)=f(b)，则拉格朗日与罗尔定理的共同结论是（　）", opts:["f'(ξ)=0","f'(ξ)=常数","f(ξ)=0","无共同结论"], ans:0,
+       explain:"当 f(a)=f(b) 时，拉格朗日的 f'(ξ)=0，与罗尔一致。"}
+    ]},
+  { id:"a3", name:"单调性判定", tip:"f'(x)>0 单调递增、f'(x)<0 单调递减",
+    questions:[
+      {q:"若 f'(x)>0（区间内），则 f(x) 在该区间（　）", opts:["单调递增","单调递减","先增后减","无法判断"], ans:0,
+       explain:"f'(x)>0 则 f(x) 单调递增。"},
+      {q:"函数 f(x)=x³-3x 的驻点（y'=0 的点）是（　）", opts:["x=±1","x=0","x=1","x=-1"], ans:0,
+       explain:"f'(x)=3x²-3=3(x²-1)，令其为0得 x=±1。"}
+    ]},
+  { id:"a4", name:"求单调区间的步骤", tip:"先写定义域→求导→令 y'=0 求驻点→列表→文字结论",
+    questions:[
+      {q:"函数 f(x)=x³-3x 的单调递增区间是（　）", opts:["(-∞,-1)∪(1,+∞)","(-1,1)","(0,+∞)","全体实数"], ans:0,
+       explain:"f'(x)=3(x²-1)，x<-1 或 x>1 时 f'>0，单调递增。"},
+      {q:"f(x)=e^x 的单调性为（　）", opts:["在 R 上单调递增","在 R 上单调递减","先增后减","无法判断"], ans:0,
+       explain:"f'(x)=e^x>0 恒成立，故在 R 上单调递增。"}
+    ]},
+  { id:"a5", name:"极值的第一充分条件", tip:"一阶导左增右减为极大、左减右增为极小、两侧同号无极值",
+    questions:[
+      {q:"若 f'(x) 在 x₀ 左侧为正、右侧为负，则 x₀ 是（　）", opts:["极大值点","极小值点","拐点","不是极值点"], ans:0,
+       explain:"左增右减（左正右负）为极大值点。"},
+      {q:"若 f'(x) 在 x₀ 左侧为负、右侧为正，则 x₀ 是（　）", opts:["极小值点","极大值点","拐点","不是极值点"], ans:0,
+       explain:"左减右增（左负右正）为极小值点。"}
+    ]},
+  { id:"a6", name:"极值的必要条件", tip:"可导函数在极值点处 f'(x₀)=0（费马引理）",
+    questions:[
+      {q:"f(x) 在 x₀ 可导且取得极值，则（　）", opts:["f'(x₀)=0","f'(x₀)>0","f'(x₀)<0","f'(x₀)不存在"], ans:0,
+       explain:"可导函数在极值点处 f'(x₀)=0（必要条件）。"},
+      {q:"若 f'(x₀)=0，则 x₀（　）", opts:["不一定是极值点","一定是极值点","一定是极大值点","一定是极小值点"], ans:0,
+       explain:"f'(x₀)=0 只是必要条件，不充分，如 y=x³ 在 x=0 处 f'=0 但无极值。"}
+    ]},
+  { id:"a7", name:"极值的第二充分条件", tip:"f'(x₀)=0 且 f''(x₀)<0 为极大、f''(x₀)>0 为极小",
+    questions:[
+      {q:"若 f'(x₀)=0 且 f''(x₀)>0，则 x₀ 是（　）", opts:["极小值点","极大值点","拐点","无法判断"], ans:0,
+       explain:"二阶导>0 为极小值（第二充分条件）。"},
+      {q:"若 f'(x₀)=0 且 f''(x₀)<0，则 x₀ 是（　）", opts:["极大值点","极小值点","拐点","无法判断"], ans:0,
+       explain:"二阶导<0 为极大值。"}
+    ]},
+  { id:"a8", name:"最值", tip:"找出驻点、不可导点、端点，比较大小",
+    questions:[
+      {q:"求 f(x) 在 [a,b] 上的最值，需比较（　）", opts:["驻点、不可导点、端点","仅驻点","仅端点","仅不可导点"], ans:0,
+       explain:"最值在驻点、不可导点、区间端点处取得，比较这些点的函数值。"},
+      {q:"f(x)=x² 在 [-1,2] 上的最大值是（　）", opts:["4","1","0","2"], ans:0,
+       explain:"驻点 x=0（值0），端点 f(-1)=1, f(2)=4，最大值为4。"}
+    ]},
+  { id:"a9", name:"凹凸性", tip:"二阶导<0为凸（上凸）、>0为凹（上凹）",
+    questions:[
+      {q:"若 f''(x)>0（区间内），则 f(x) 在该区间（　）", opts:["凹（开口向上）","凸（开口向下）","线性","无法判断"], ans:0,
+       explain:"f''(x)>0 图像为凹（开口向上）。"},
+      {q:"函数 y=x² 的凹凸性是（　）", opts:["凹（上凹）","凸（上凸）","线性","无法判断"], ans:0,
+       explain:"y''=2>0 恒成立，故为凹（上凹）。"}
+    ]},
+  { id:"a10", name:"拐点", tip:"拐点处二阶导为0且两侧异号；二阶可导时 f''=0 是必要条件",
+    questions:[
+      {q:"拐点处二阶导 f''(x₀)（　）", opts:["二阶可导时必为0","一定为正","一定为负","一定不存在"], ans:0,
+       explain:"拐点必要条件：二阶可导时 f''(x₀)=0（但为0不一定是拐点，需两侧异号）。"},
+      {q:"函数 y=x³ 的拐点是（　）", opts:["(0,0)","(1,1)","(-1,-1)","无拐点"], ans:0,
+       explain:"y''=6x，x=0 时 y''=0 且两侧异号，故 (0,0) 为拐点。"}
+    ]}
+]},
+{ chapter:"五、不定积分", points:[
+  { id:"i1", name:"原函数概念", tip:"F'(x)=f(x) 则 F(x) 是 f(x) 的原函数；全体原函数 F(x)+C",
+    questions:[
+      {q:"若 F'(x)=f(x)，则 f(x) 的原函数是（　）", opts:["F(x)+C","F(x)","f'(x)","F'(x)"], ans:0,
+       explain:"F(x) 是 f(x) 的一个原函数，全体原函数为 F(x)+C。"},
+      {q:"函数 x² 的一个原函数是（　）", opts:["x³/3","2x","x³","x³/2"], ans:0,
+       explain:"(x³/3)'=x²，故 x³/3 是 x² 的原函数。"}
+    ]},
+  { id:"i2", name:"不定积分性质", tip:"先积后导/先导后积=本身；常数可提；和差可拆；奇求积为偶",
+    questions:[
+      {q:"∫ 2x dx =（　）", opts:["x²+C","x²","2x²+C","x²/2+C"], ans:0,
+       explain:"∫2x dx=x²+C。"},
+      {q:"[∫f(x)dx]' 等于（　）", opts:["f(x)","f'(x)","F(x)","f(x)+C"], ans:0,
+       explain:"先积后导=本身，即 [∫f(x)dx]'=f(x)。"},
+      {q:"∫ [f(x)+g(x)] dx =（　）", opts:["∫f(x)dx + ∫g(x)dx","∫f(x)dx·∫g(x)dx","f(x)+g(x)","无法拆分"], ans:0,
+       explain:"积分的线性性质：和差可拆。"}
+    ]},
+  { id:"i3", name:"基本积分公式", tip:"幂函数、指数、对数、三角的基本积分公式",
+    questions:[
+      {q:"∫ cos x dx =（　）", opts:["sin x + C","-sin x + C","cos x + C","-cos x + C"], ans:0,
+       explain:"(sin x)'=cos x，故 ∫cos x dx=sin x+C。"},
+      {q:"∫ 1/x dx =（　）", opts:["ln|x| + C","ln x","1/x² + C","e^x + C"], ans:0,
+       explain:"(ln|x|)'=1/x，故 ∫1/x dx=ln|x|+C。"},
+      {q:"∫ e^x dx =（　）", opts:["e^x + C","x·e^x + C","e^x","ln x + C"], ans:0,
+       explain:"(e^x)'=e^x，故 ∫e^x dx=e^x+C。"}
+    ]},
+  { id:"i4", name:"换元积分法(凑微分)", tip:"凑微分：把被积函数凑成 f(g(x))·g'(x) 形式",
+    questions:[
+      {q:"∫ 2x·cos(x²) dx =（　）", opts:["sin(x²) + C","cos(x²) + C","2sin(x²) + C","-sin(x²) + C"], ans:0,
+       explain:"凑微分：d(x²)=2x dx，∫cos(x²)·d(x²)=sin(x²)+C。"},
+      {q:"∫ e^(2x) dx =（　）", opts:["(1/2)e^(2x) + C","e^(2x) + C","2e^(2x) + C","e^x + C"], ans:0,
+       explain:"凑微分：∫e^(2x)·(1/2)d(2x)=(1/2)e^(2x)+C。"}
+    ]},
+  { id:"i5", name:"分部积分法", tip:"∫u dv=uv-∫v du；选 u 的顺序：反三角、对数、幂、三角、指数(反对幂指三)",
+    questions:[
+      {q:"∫ x·e^x dx =（　）", opts:["x·e^x - e^x + C","x·e^x + C","e^x + C","x·e^x + e^x + C"], ans:0,
+       explain:"分部积分：u=x, dv=e^x dx，∫x e^x dx=x e^x-∫e^x dx=x e^x-e^x+C。"},
+      {q:"∫ ln x dx =（　）", opts:["x·ln x - x + C","ln x + C","x·ln x + C","1/x + C"], ans:0,
+       explain:"分部积分：u=ln x, dv=dx，∫ln x dx=x ln x-∫x·(1/x)dx=x ln x-x+C。"}
+    ]}
+]},
+{ chapter:"六、定积分", points:[
+  { id:"g1", name:"定积分的几何意义", tip:"表示曲边梯形面积；f>0为正面积、f<0为负、有正有负相减",
+    questions:[
+      {q:"定积分 ∫[a,b] f(x)dx (f(x)>0) 的几何意义是（　）", opts:["曲线与x轴围成的面积","曲线长度","曲线斜率","函数值之和"], ans:0,
+       explain:"f(x)>0 时定积分表示曲线 y=f(x) 与 x 轴在 [a,b] 围成的面积。"},
+      {q:"∫[-1,1] x dx =（　）", opts:["0","1","2","-1"], ans:0,
+       explain:"x 是奇函数，在对称区间 [-1,1] 上积分为0（奇零偶倍）。"}
+    ]},
+  { id:"g2", name:"定积分性质-对称性", tip:"奇函数对称区间积分为0、偶函数为2倍（奇零偶倍）",
+    questions:[
+      {q:"∫[-a,a] x³ dx =（　）", opts:["0","2a","a⁴","无法确定"], ans:0,
+       explain:"x³ 是奇函数，对称区间积分为0。"},
+      {q:"∫[-1,1] x² dx =（　）", opts:["2/3","0","1/3","2"], ans:0,
+       explain:"x² 是偶函数，∫[-1,1]x²dx=2∫[0,1]x²dx=2·(1/3)=2/3。"}
+    ]},
+  { id:"g3", name:"定积分计算-牛顿莱布尼茨", tip:"∫[a,b]f(x)dx=F(b)-F(a)，F 为 f 的原函数",
+    questions:[
+      {q:"∫[0,1] x² dx =（　）", opts:["1/3","1/2","1","2/3"], ans:0,
+       explain:"∫x²dx=x³/3，代入上下限：1/3-0=1/3。"},
+      {q:"∫[0,π] sin x dx =（　）", opts:["2","0","1","-2"], ans:0,
+       explain:"∫sin x dx=-cos x，代入：-cos π-(-cos 0)=1+1=2。"}
+    ]},
+  { id:"g4", name:"定积分计算-换元法", tip:"换元需同时换上下限",
+    questions:[
+      {q:"$\\int_{0}^{1} 2x\\cdot e^{x^{2}}\\,dx =$（　）", opts:["e-1","e","1","e+1"], ans:0,
+       explain:"换元 u=x²，du=2x dx，上下限变为 0 到 1，∫[0,1]e^u du=e-1。"},
+      {q:"定积分换元时，积分上下限（　）", opts:["要跟着换元一起变","保持不变","变为0","随意"], ans:0,
+       explain:"换元必须同时换上下限，否则需换回原变量。"}
+    ]},
+  { id:"g5", name:"定积分计算-分部积分", tip:"分部积分在定积分中代入上下限",
+    questions:[
+      {q:"∫[0,1] x·e^x dx =（　）", opts:["1","e","e-1","0"], ans:0,
+       explain:"∫x e^x dx=[x e^x-e^x]|[0,1]=(e-e)-(0-1)=1。"},
+      {q:"∫[1,e] ln x dx =（　）", opts:["1","e","0","e-1"], ans:0,
+       explain:"∫ln x dx=x ln x-x，代入：[e·1-e]-[1·0-1]=0-(-1)=1。"}
+    ]},
+  { id:"g6", name:"变限积分求导", tip:"F'(x)=上限求导×f(上限)-下限求导×f(下限)",
+    questions:[
+      {q:"设 F(x)=∫[a,x] f(t)dt，则 F'(x)=（　）", opts:["f(x)","f(t)","f(a)","f(x)-f(a)"], ans:0,
+       explain:"下限为常数，F'(x)=f(x)。"},
+      {q:"设 F(x)=∫[0,x²] sin t dt，则 F'(x)=（　）", opts:["2x·sin(x²)","sin(x²)","2x·sin x","sin x"], ans:0,
+       explain:"上限 x² 求导得 2x，乘 f(上限)=sin(x²)，故 F'=2x·sin(x²)。"}
+    ]},
+  { id:"g7", name:"广义积分", tip:"积分区间无穷或含瑕点时，判断收敛还是发散",
+    questions:[
+      {q:"∫[1,+∞] 1/x² dx 的敛散性为（　）", opts:["收敛","发散","条件收敛","无法判断"], ans:0,
+       explain:"∫1/x² dx=-1/x，代入1到+∞得 0-(-1)=1，收敛于1。"},
+      {q:"∫[1,+∞] 1/x dx 的敛散性为（　）", opts:["发散","收敛","条件收敛","无法判断"], ans:0,
+       explain:"∫1/x dx=ln x，x→+∞ 时 ln x→∞，发散。"}
+    ]},
+  { id:"g8", name:"定积分的应用-面积", tip:"画图→求交点定范围；面积=∫(上曲线-下曲线)dx",
+    questions:[
+      {q:"曲线 y=x² 与 x=1、x=2 及 x 轴围成的面积是（　）", opts:["∫[1,2] x² dx","∫[1,2] x dx","∫[1,2] x⁴ dx","∫[1,2] 2x dx"], ans:0,
+       explain:"面积=∫[1,2] x² dx。"},
+      {q:"曲线 y=x² 与 x=1、x=2 及 x 轴围成的面积值为（　）", opts:["7/3","3/2","1/3","2"], ans:0,
+       explain:"∫[1,2]x²dx=x³/3|[1,2]=8/3-1/3=7/3。"}
+    ]},
+  { id:"g9", name:"定积分的应用-体积", tip:"绕 x 轴旋转体积 V=π∫[a,b] f(x)² dx",
+    questions:[
+      {q:"曲线 y=x（0≤x≤1）绕 x 轴旋转一周的体积是（　）", opts:["π/3","π","π/2","2π/3"], ans:0,
+       explain:"V=π∫[0,1]x²dx=π·(1/3)=π/3。"},
+      {q:"绕 x 轴旋转体的体积公式是（　）", opts:["V=π∫ f(x)² dx","V=∫ f(x) dx","V=2π∫ f(x) dx","V=π∫ f(x) dx"], ans:0,
+       explain:"绕 x 轴：V=π∫[a,b]f(x)²dx。"}
+    ]}
+]},
+{ chapter:"七、向量与空间解析几何", points:[
+  { id:"v1", name:"两点间距离", tip:"平面/空间坐标系距离公式 d=√(Δx²+Δy²+Δz²)",
+    questions:[
+      {q:"平面上点 A(1,2) 与 B(4,6) 的距离是（　）", opts:["5","3","√13","√20"], ans:0,
+       explain:"d=√[(4-1)²+(6-2)²]=√(9+16)=5。"},
+      {q:"空间点 A(0,0,0) 与 B(1,2,2) 的距离是（　）", opts:["3","√5","√9","4"], ans:0,
+       explain:"d=√(1²+2²+2²)=√9=3。"}
+    ]},
+  { id:"v2", name:"向量坐标与模", tip:"向量=终点坐标-起点坐标；模=√(x²+y²+z²)",
+    questions:[
+      {q:"向量 a=(3,4) 的模 |a|=（　）", opts:["5","7","1","√7"], ans:0,
+       explain:"|a|=√(3²+4²)=5。"},
+      {q:"A(1,1,1), B(2,3,4)，则向量 AB=（　）", opts:["(1,2,3)","(2,3,4)","(3,4,5)","(1,1,1)"], ans:0,
+       explain:"AB=B-A=(2-1,3-1,4-1)=(1,2,3)。"}
+    ]},
+  { id:"v3", name:"单位向量与零向量", tip:"单位向量模长为1；零向量模长为0、方向任意",
+    questions:[
+      {q:"单位向量是模长为（　）的向量", opts:["1","0","-1","任意"], ans:0,
+       explain:"单位向量模长为1。"},
+      {q:"零向量的方向（　）", opts:["任意","固定","不存在","为x轴正方向"], ans:0,
+       explain:"零向量方向任意，与任意向量平行、垂直、共线。"}
+    ]},
+  { id:"v4", name:"方向角与方向余弦", tip:"cosα=x/|a|等；cos²α+cos²β+cos²γ=1",
+    questions:[
+      {q:"向量 a=(1,0,0) 与 x 轴正方向的夹角是（　）", opts:["0°","90°","45°","180°"], ans:0,
+       explain:"a 沿 x 轴正方向，夹角为0°。"},
+      {q:"方向余弦满足 cos²α+cos²β+cos²γ=（　）", opts:["1","0","2","-1"], ans:0,
+       explain:"方向余弦的平方和为1。"}
+    ]},
+  { id:"v5", name:"向量的点乘", tip:"点乘得数量 a·b=|a||b|cosθ；坐标形式 a·b=x₁x₂+y₁y₂+z₁z₂",
+    questions:[
+      {q:"向量 a=(1,0,0) 与 b=(0,1,0) 的点乘 a·b=（　）", opts:["0","1","-1","(0,0,1)"], ans:0,
+       explain:"a·b=1×0+0×1+0×0=0。"},
+      {q:"向量 a=(1,2,3) 与 b=(2,1,0) 的点乘 a·b=（　）", opts:["4","6","0","2"], ans:0,
+       explain:"a·b=1×2+2×1+3×0=4。"}
+    ]},
+  { id:"v6", name:"向量的叉乘", tip:"叉乘得新向量；模=|a||b|sinθ(平行四边形面积)",
+    questions:[
+      {q:"向量 a=(1,0,0) 与 b=(0,1,0) 的叉乘 a×b=（　）", opts:["(0,0,1)","(1,1,0)","(0,0,-1)","0"], ans:0,
+       explain:"i×j=k=(0,0,1)。"},
+      {q:"两个垂直向量 a、b 的叉乘 a×b 的模等于（　）", opts:["|a||b|","0","|a|+|b|","|a||b|/2"], ans:0,
+       explain:"|a×b|=|a||b|sinθ，垂直时 θ=90°，sinθ=1，故=|a||b|。"}
+    ]},
+  { id:"v7", name:"向量的关系", tip:"平行：叉乘为0或坐标成比例；垂直：点乘为0；夹角 cosθ=a·b/(|a||b|)",
+    questions:[
+      {q:"若 a·b=0，则 a 与 b（　）", opts:["垂直","平行","共线","无法判断"], ans:0,
+       explain:"点乘为0 说明两向量垂直。"},
+      {q:"若 a 与 b 平行，则 a×b=（　）", opts:["0（零向量）","|a||b|","a+b","1"], ans:0,
+       explain:"平行时 sinθ=0，叉乘模为0，叉乘为零向量。"},
+      {q:"向量 a=(1,2) 与 b=(2,4) 的关系是（　）", opts:["平行","垂直","既不平行也不垂直","无法判断"], ans:0,
+       explain:"b=2a，坐标成比例，故平行。"}
+    ]},
+  { id:"v8", name:"平面方程", tip:"点法式 n·(r-r₀)=0，法向量 n=(A,B,C)，一般式 Ax+By+Cz+D=0",
+    questions:[
+      {q:"过点 (1,2,3) 且法向量为 (1,1,1) 的平面方程是（　）", opts:["x+y+z=6","x+y+z=1","x+y+z=0","x-y-z=0"], ans:0,
+       explain:"点法式：1(x-1)+1(y-2)+1(z-3)=0，即 x+y+z=6。"},
+      {q:"平面 Ax+By+Cz+D=0 的法向量是（　）", opts:["(A,B,C)","(A,B,D)","(B,C,D)","(1,1,1)"], ans:0,
+       explain:"一般式平面的法向量为 (A,B,C)。"}
+    ]},
+  { id:"v9", name:"直线方程", tip:"点向式、参数式、一般式；方向向量 s=(m,n,p)",
+    questions:[
+      {q:"过点 (1,0,0) 且方向向量为 (1,1,1) 的直线的点向式方程是（　）", opts:["(x-1)/1=y/1=z/1","x/1=y/1=z/1","(x+1)/1=y=z","x+y+z=1"], ans:0,
+       explain:"点向式：(x-x₀)/m=(y-y₀)/n=(z-z₀)/p=(x-1)/1=y/1=z/1。"},
+      {q:"直线 (x-1)/2=(y+1)/3=z 的方向向量是（　）", opts:["(2,3,1)","(1,-1,0)","(2,3,0)","(1,1,1)"], ans:0,
+       explain:"点向式方程的分母即为方向向量各分量 (2,3,1)。"}
+    ]},
+  { id:"v10", name:"点线面位置关系", tip:"点到平面的距离公式 d=|Ax₀+By₀+Cz₀+D|/√(A²+B²+C²)",
+    questions:[
+      {q:"点 (0,0,0) 到平面 x+y+z=3 的距离是（　）", opts:["√3","3","1","3/√3"], ans:0,
+       explain:"d=|0+0+0-3|/√(1+1+1)=3/√3=√3。"},
+      {q:"点 P(x₀,y₀,z₀) 到平面 Ax+By+Cz+D=0 的距离公式的分母是（　）", opts:["√(A²+B²+C²)","A²+B²+C²","√(A²+B²)","|A|+|B|+|C|"], ans:0,
+       explain:"分母为法向量模 √(A²+B²+C²)。"}
+    ]}
+]},
+{ chapter:"八、多元函数", points:[
+  { id:"m1", name:"多元函数定义域", tip:"与一元函数定义域相同(5种情况)：根号≥0、对数>0、分母≠0等",
+    questions:[
+      {q:"函数 z=√(1-x²-y²) 的定义域是（　）", opts:["x²+y²≤1","x²+y²<1","x²+y²≥1","全体平面"], ans:0,
+       explain:"根号要求 1-x²-y²≥0，即 x²+y²≤1（单位圆盘）。"},
+      {q:"函数 z=ln(x+y) 的定义域是（　）", opts:["x+y>0","x+y≥0","x+y<0","x>0且y>0"], ans:0,
+       explain:"对数真数>0，即 x+y>0。"}
+    ]},
+  { id:"m2", name:"多元函数表达式", tip:"表达式少用换元，多用代入",
+    questions:[
+      {q:"f(x,y)=x²+y²，则 f(1,2)=（　）", opts:["5","3","1","4"], ans:0,
+       explain:"代入：f(1,2)=1²+2²=5。"},
+      {q:"f(x,y)=x+y，则 f(2x,3y)=（　）", opts:["2x+3y","5xy","2x·3y","x+y"], ans:0,
+       explain:"代入：f(2x,3y)=2x+3y。"}
+    ]},
+  { id:"m3", name:"多元函数极限", tip:"除洛必达外其他方法可用；结论法：分子次>分母次→0，分子次≤分母次→不存在",
+    questions:[
+      {q:"$\\lim_{(x,y)\\to(0,0)} \\frac{x^{2}y}{x^{2}+y^{2}} =$（　）", opts:["0","1","不存在","∞"], ans:0,
+       explain:"分子次数3>分母次数2，由结论法得极限为0。"},
+      {q:"$\\lim_{(x,y)\\to(0,0)} \\frac{xy}{x^{2}+y^{2}}$ 的极限（　）", opts:["不存在","0","1","∞"], ans:0,
+       explain:"分子次数2=分母次数2，由结论法（分子次≤分母次）极限不存在。"}
+    ]},
+  { id:"m4", name:"偏导数定义与计算", tip:"对x求偏导时y当常数，对y求偏导时x当常数",
+    questions:[
+      {q:"z=x²+xy+y²，则 ∂z/∂x=（　）", opts:["2x+y","2x","x+2y","2x+2y"], ans:0,
+       explain:"对 x 求偏导，y 当常数：∂z/∂x=2x+y。"},
+      {q:"z=x²+xy+y²，则 ∂z/∂y=（　）", opts:["x+2y","2y","2x+y","x+y"], ans:0,
+       explain:"对 y 求偏导，x 当常数：∂z/∂y=x+2y。"}
+    ]},
+  { id:"m5", name:"二阶偏导数", tip:"对偏导再求偏导；注意混合偏导 ∂²z/∂x∂y 的求法",
+    questions:[
+      {q:"z=x²+y²，则 ∂²z/∂x²=（　）", opts:["2","0","2x","2y"], ans:0,
+       explain:"∂z/∂x=2x，再对 x 求偏导得 ∂²z/∂x²=2。"},
+      {q:"z=x²y，则 ∂²z/∂x∂y=（　）", opts:["2x","2y","x²","y"], ans:0,
+       explain:"先对 x 求偏导得 2xy，再对 y 求偏导得 2x。"}
+    ]},
+  { id:"m6", name:"全微分", tip:"dz=(∂z/∂x)dx+(∂z/∂y)dy",
+    questions:[
+      {q:"z=xy 的全微分 dz=（　）", opts:["y dx + x dy","x dx + y dy","dx+dy","xy(dx+dy)"], ans:0,
+       explain:"∂z/∂x=y，∂z/∂y=x，dz=y dx+x dy。"},
+      {q:"z=x²+y² 的全微分 dz=（　）", opts:["2x dx + 2y dy","2x+2y","x dx + y dy","2(x+y)"], ans:0,
+       explain:"dz=2x dx+2y dy。"}
+    ]},
+  { id:"m7", name:"复合函数求导(链式法则)", tip:"普通函数每层求导相乘；抽象函数写 f'1、f'2，括号内也求导",
+    questions:[
+      {q:"z=sin(xy)，则 ∂z/∂x=（　）", opts:["y·cos(xy)","cos(xy)","x·cos(xy)","y·sin(xy)"], ans:0,
+       explain:"复合函数链式法则：对 x 求偏导，cos(xy)·y。"},
+      {q:"z=f(x²+y²)，则 ∂z/∂x=（　）", opts:["2x·f'(x²+y²)","f'(x²+y²)","2x","x·f'(x²+y²)"], ans:0,
+       explain:"抽象函数：外层 f' 乘内层 x²+y² 对 x 的偏导 2x。"}
+    ]},
+  { id:"m8", name:"隐函数求导", tip:"设F(x,y,z)→求F'x、F'y、F'z→∂z/∂x=-F'x/F'z",
+    questions:[
+      {q:"由 x²+y²+z²=1 确定的隐函数，∂z/∂x=（　）", opts:["-x/z","x/z","-z/x","z/x"], ans:0,
+       explain:"设 F=x²+y²+z²-1，F'x=2x，F'z=2z，∂z/∂x=-F'x/F'z=-x/z。"},
+      {q:"若 F(x,y,z)=z-xy=0，则 ∂z/∂x=（　）", opts:["y","x","-y","-x"], ans:0,
+       explain:"F'x=-y，F'z=1，∂z/∂x=-(-y)/1=y。"}
+    ]},
+  { id:"m9", name:"方向导数与梯度", tip:"方向导数=∂f/∂x·cosα+∂f/∂y·cosβ；梯度 grad f=(∂f/∂x, ∂f/∂y)",
+    questions:[
+      {q:"函数 f(x,y) 的梯度 grad f=（　）", opts:["(∂f/∂x, ∂f/∂y)","∂f/∂x+∂f/∂y","(∂f/∂y, ∂f/∂x)","|∂f/∂x|+|∂f/∂y|"], ans:0,
+       explain:"梯度是一个向量 (∂f/∂x, ∂f/∂y)。"},
+      {q:"方向导数的计算公式是（　）", opts:["∂f/∂x·cosα+∂f/∂y·cosβ","∂f/∂x+∂f/∂y","|grad f|","grad f"], ans:0,
+       explain:"方向导数=∂f/∂x·cosα+∂f/∂y·cosβ。"}
+    ]},
+  { id:"m10", name:"多元函数极值", tip:"求偏导令为0解x、y→算二阶导A、B、C→用 B²-AC 判断",
+    questions:[
+      {q:"多元函数极值的判别式是（　）", opts:["B²-AC","A²-BC","AC-B²","A+B+C"], ans:0,
+       explain:"设 A=f''xx, B=f''xy, C=f''yy，判别式 Δ=B²-AC。"},
+      {q:"若在驻点处 B²-AC<0 且 A>0，则该点是（　）", opts:["极小值点","极大值点","非极值点","无法判断"], ans:0,
+       explain:"B²-AC<0 时 A>0 为极小值点，A<0 为极大值点。"},
+      {q:"若在驻点处 B²-AC>0，则该点（　）", opts:["不是极值点","是极小值点","是极大值点","无法判断"], ans:0,
+       explain:"B²-AC>0 时不是极值点。"}
+    ]},
+  { id:"m11", name:"条件极值(拉格朗日)", tip:"构造拉格朗日函数 L=f+λg，找出「目标、条件」",
+    questions:[
+      {q:"求 f(x,y) 在约束 g(x,y)=0 下的极值，应构造拉格朗日函数（　）", opts:["L=f+λg","L=f·g","L=f-g","L=f/g"], ans:0,
+       explain:"拉格朗日函数 L(x,y,λ)=f(x,y)+λg(x,y)。"},
+      {q:"条件极值问题的关键步骤是（　）", opts:["构造拉格朗日函数并求偏导为0","直接求偏导","只求g的极值","只求f的极值"], ans:0,
+       explain:"构造 L=f+λg，对 x、y、λ 求偏导并令为0 联立求解。"}
+    ]},
+  { id:"m12", name:"空间曲线与曲面", tip:"空间曲线切线/法平面、空间曲面法线/切平面",
+    questions:[
+      {q:"曲面 z=f(x,y) 在点 (x₀,y₀) 处的法向量是（　）", opts:["(-f'x, -f'y, 1)","(f'x, f'y, 0)","(1,1,1)","(0,0,1)"], ans:0,
+       explain:"曲面 z=f(x,y) 的法向量为 (-f'x, -f'y, 1) 或 (f'x, f'y, -1)。"},
+      {q:"曲面 F(x,y,z)=0 在点处的法向量是（　）", opts:["(F'x, F'y, F'z)","(F'x, F'y, 0)","(1,1,1)","(0,0,1)"], ans:0,
+       explain:"隐式曲面 F=0 的法向量是梯度 (F'x, F'y, F'z)。"}
+    ]}
+]},
+{ chapter:"九、二重积分", points:[
+  { id:"r1", name:"二重积分的性质", tip:"常数乘面积、估值定理、对称性(奇零偶倍)",
+    questions:[
+      {q:"∫∫D 3 dxdy（其中 D 面积为 S）等于（　）", opts:["3S","S","3","S/3"], ans:0,
+       explain:"被积函数为常数 3，二重积分=3×区域面积=3S。"},
+      {q:"若 D 关于 x 轴对称，f(x,y) 关于 y 为奇函数，则 ∫∫D f(x,y)dxdy=（　）", opts:["0","2∫∫上半 f","无法确定","∫∫|f|"], ans:0,
+       explain:"关于 x 轴对称看 y 的奇偶，y 为奇函数则积分为0（奇零偶倍）。"}
+    ]},
+  { id:"r2", name:"直角坐标计算(X型区域)", tip:"x 型区域先对 y 积分，上限上曲线、下限下曲线",
+    questions:[
+      {q:"计算二重积分，x 型区域（先对 y 积分）的内层积分限是（　）", opts:["从下曲线到上曲线","从右曲线到左曲线","常数到常数","无法确定"], ans:0,
+       explain:"x 型区域先对 y 积分，y 的上下限是下曲线到上曲线（上减下）。"},
+      {q:"∫∫D (x+y) dxdy，D 为矩形 0≤x≤1, 0≤y≤1，其值为（　）", opts:["1","2","1/2","0"], ans:0,
+       explain:"∫[0,1]∫[0,1](x+y)dydx，先对 y 积分得 x+1/2，再对 x 积分得 1/2+1/2=1。"}
+    ]},
+  { id:"r3", name:"直角坐标计算(Y型区域)", tip:"y 型区域先对 x 积分，上限右曲线、下限左曲线",
+    questions:[
+      {q:"y 型区域（先对 x 积分）的内层积分限是（　）", opts:["从左曲线到右曲线","从下曲线到上曲线","常数到常数","无法确定"], ans:0,
+       explain:"y 型区域先对 x 积分，x 的上下限是左曲线到右曲线（右减左）。"},
+      {q:"当区域 D 用 y 型表示更方便时，应先对（　）积分", opts:["x","y","z","无法判断"], ans:0,
+       explain:"y 型区域先对 x 积分。"}
+    ]},
+  { id:"r4", name:"极坐标计算", tip:"极坐标换元 dxdy=r dr dθ；适用圆域、扇形域、x²+y² 形式",
+    questions:[
+      {q:"在极坐标下，面积元素 dxdy 应替换为（　）", opts:["r dr dθ","dr dθ","r² dr dθ","r dθ"], ans:0,
+       explain:"极坐标换元 dxdy=r dr dθ（别漏掉 r）。"},
+      {q:"计算圆域 D: x²+y²≤1 上的二重积分，宜采用（　）", opts:["极坐标","直角坐标X型","直角坐标Y型","都可以"], ans:0,
+       explain:"圆域适合用极坐标：x=r cosθ, y=r sinθ。"}
+    ]},
+  { id:"r5", name:"第一类曲线积分", tip:"∫L ds 表示弧长；常数可提：∫L k ds=k·C(周长)",
+    questions:[
+      {q:"第一类曲线积分 ∫L ds（L 为曲线）等于（　）", opts:["L 的弧长","L 的长度×面积","0","无法确定"], ans:0,
+       explain:"∫L ds 表示曲线 L 的弧长。"},
+      {q:"∫L k ds（k 为常数，L 周长为 C）等于（　）", opts:["kC","C","k","C/k"], ans:0,
+       explain:"常数 k 可直接提出来，∫L k ds=k·C。"}
+    ]}
+]}
+];
+
+/* 展平所有题目，标记知识点归属 */
+let ALL_QUESTIONS = [];
+DATA.forEach(ch => {
+  ch.points.forEach(p => {
+    p.questions.forEach((q, idx) => {
+      ALL_QUESTIONS.push({ ...q, chapter: ch.chapter, point: p.name, tip: p.tip });
+    });
+  });
+});
+
+const TOTAL = ALL_QUESTIONS.length;
+document.getElementById('totalCount').textContent = TOTAL;
+
+/* 知识点统计信息 */
+let KNOWLEDGE_STATS = [];
+DATA.forEach(ch => {
+  ch.points.forEach(p => {
+    KNOWLEDGE_STATS.push({ chapter: ch.chapter, point: p.name, tip: p.tip, qcount: p.questions.length });
+  });
+});
+
+/* ============ 数学公式自动转 LaTeX ============ */
+// 把题目/选项/解析里的数学源代码符号，转成 MathJax 可视化公式
+// 规则按「先整体后局部」顺序应用，避免互相破坏
+function toMath(s){
+  if(s==null) return '';
+  let t = s;
+  // 已用 $...$ 显式标注的公式先保护起来（占位）
+  const placeholders = [];
+  t = t.replace(/\$([^$]+)\$/g, (m, inner) => {
+    placeholders.push('$' + inner + '$');
+    return '\u0001' + (placeholders.length-1) + '\u0002';
+  });
+
+  // ===== 第 1 步：先把所有 Unicode 上/下标换成 ASCII 占位，统一后续处理 =====
+  // 上标
+  const supMap = { '²':'^2','³':'^3','⁴':'^4','⁵':'^5','⁶':'^6','⁷':'^7','⁸':'^8','⁹':'^9','⁰':'^0','¹':'^1','ⁿ':'^n','⁺':'^+' };
+  t = t.replace(/[²³⁴⁵⁶⁷⁸⁹⁰¹ⁿ⁺]/g, c => supMap[c] || c);
+  // 负号上标 ⁻ 单独处理：紧跟数字时作为负号（如 ⁻¹ → 上标 -1），否则作为 ^-
+  t = t.replace(/⁻([⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ])/g, '^-$1');
+  t = t.replace(/⁻/g, '^-');
+  // 下标
+  const subMap = { '₀':'_0','₁':'_1','₂':'_2','₃':'_3','₄':'_4','ₙ':'_n' };
+  t = t.replace(/[₀₁₂₃₄ₙ]/g, c => subMap[c] || c);
+
+  // ===== 第 2 步：lim 极限（先于分式，避免 lim(...) 被误切）=====
+  // 处理 lim((x,y)→(0,0)) 这种嵌套：先把「((x,y)→(0,0))」整体捕获
+  t = t.replace(/lim\(\(([^()]+,[^()]+)\)→\(([^()]+,[^()]+)\)\)/g, '\\lim_{($1)\\to ($2)}');
+  // 处理 lim((x,y)→(0,0)) 的简化形：lim( (..) , (..) ) → 用占位保护
+  t = t.replace(/lim\(\(([^()]+)\)→\(([^()]+)\)\)/g, '\\lim_{($1)\\to ($2)}');
+  t = t.replace(/lim\(([^()]+)\)/g, '\\lim_{$1}');
+  t = t.replace(/(?<![a-zA-Z\\])lim(?![a-zA-Z\\])/g, '\\lim');
+
+  // ===== 第 3 步：根号 √(...) / √[...] / √x =====
+  t = t.replace(/√\(([^()]+)\)/g, '\\sqrt{$1}');
+  t = t.replace(/√\[([^\]]+)\]/g, '\\sqrt{$1}');
+  t = t.replace(/√([0-9A-Za-z])/g, '\\sqrt{$1}');
+
+  // ===== 第 4 步：上标（先把 ASCII ^ 转成 ^{...}，确保后续分式能正确识别完整分子）=====
+  // ^(...) 括号上标，如 e^(2x)、x^(x-1)、(1+x)^(1/x)
+  t = t.replace(/([A-Za-z0-9\)\]\}])\^\(([^()]+)\)/g, '$1^{$2}');
+  // ^后跟多个字符（如 x^2x 少见，但 e^xy 常见）→ 只吃紧跟的单个原子
+  t = t.replace(/([A-Za-z0-9\)\]\}])\^([A-Za-z0-9\+\-])/g, '$1^{$2}');
+  // 处理 (…)² 这类「括号后的 Unicode 上标」
+  t = t.replace(/(\)|\])\^([A-Za-z0-9\+\-]+)/g, '$1^{$2}');
+  // 合并连续的 ^{a}^{b} → ^{ab}（如 x^n 后跟 ^-1 → x^{n-1}）
+  t = t.replace(/\^\{([^}]+)\}\^\{([^}]+)\}/g, '^{$1$2}');
+
+  // ===== 第 5 步：分式（通用「分子/分母」，上标已用 {} 保护）=====
+  // 括号/绝对值/复杂分子 除以 简单分母
+  t = t.replace(new RegExp('(\\([^()]+\\)|\\|[^|]+\\|)\\/([0-9A-Za-zπ])(\\^\\{[^}]+\\})?(?![A-Za-z0-9])','g'), '\\frac{$1}{$2$3}');
+  // 简单分子 除以 括号/绝对值 分母
+  t = t.replace(new RegExp('(\\d+|[A-Za-zπ])(\\^\\{[^}]+\\})?\\/(\\([^()]+\\)|\\|[^|]+\\|)','g'), '\\frac{$1$2}{$3}');
+  // 括号 / 括号（含嵌套括号，用最小匹配）
+  t = t.replace(/(\(.+?\))\/(\(.+?\))/g, '\\frac{$1}{$2}');
+  // 简单 / 简单（数字、字母、π，可带上标），排除区间 [x,y]
+  t = t.replace(new RegExp('(^|[^\\\\a-zA-Z0-9])(\\d+|[A-Za-zπ])(\\^\\{[^}]+\\})?\\/(\\d+|[A-Za-zπ])(\\^\\{[^}]+\\})?(?![A-Za-z0-9])','g'), '$1\\frac{$2$3}{$4$5}');
+  // 数字/函数名 如 1/sin x、1/ln x、1/cos x
+  t = t.replace(new RegExp('(\\d+|x|y|[A-Za-zπ])\\/(sin|cos|tan|cot|ln|arctan|arcsin|arccos)','g'), '\\frac{$1}{$2}');
+  // 带 ^ 上标的变量 / 数字：x^{2}/2、x^{3}/3、x^{2}/x
+  t = t.replace(/([A-Za-z])\^\{([^}]+)\}\/(\d+|[A-Za-z])/g, '\\frac{$1^{$2}}{$3}');
+  // 数字 除以 带上标的变量：1/x^{2}、1/x^{3}
+  t = t.replace(/(\d+|[A-Za-z])\/([A-Za-z])\^\{([^}]+)\}/g, '\\frac{$1}{$2^{$3}}');
+  // 形如 2π/3、2\pi/3 的「系数π/数字」
+  t = t.replace(/(\d+)(\\pi|π)\/(\d+)/g, '\\frac{$1\\pi}{$3}');
+  t = t.replace(/(\d+)\/(\d+)(\\pi|π)/g, '\\frac{$1}{$2\\pi}');
+  // ∂²z/∂x² 这类偏导分式：∂.../∂...
+  t = t.replace(/(\\partial(?:\^\{[^}]+\})?[A-Za-z]?)\/(\\partial(?:\^\{[^}]+\})?[A-Za-z]?)/g, '\\frac{$1}{$2}');
+
+  // ===== 第 6 步：下标 x_0 =====
+  t = t.replace(/([A-Za-z])_([0-9A-Za-z])/g, '$1_{$2}');
+
+  // ===== 第 7 步：常见函数名转正体 =====
+  t = t.replace(/ln\s*(?=[a-zA-Z0-9\(])/g, '\\ln ');
+  t = t.replace(/(?<![a-zA-Z])sin(?![a-zA-Z])/g, '\\sin');
+  t = t.replace(/(?<![a-zA-Z])cos(?![a-zA-Z])/g, '\\cos');
+  t = t.replace(/(?<![a-zA-Z])tan(?![a-zA-Z])/g, '\\tan');
+  t = t.replace(/(?<![a-zA-Z])cot(?![a-zA-Z])/g, '\\cot');
+  t = t.replace(/(?<![a-zA-Z])arctan(?![a-zA-Z])/g, '\\arctan');
+  t = t.replace(/(?<![a-zA-Z])arcsin(?![a-zA-Z])/g, '\\arcsin');
+  t = t.replace(/(?<![a-zA-Z])arccos(?![a-zA-Z])/g, '\\arccos');
+
+  // ===== 第 8 步：无穷、箭头 =====
+  t = t.replace(/∞/g, '\\infty');
+  t = t.replace(/→/g, '\\to ');
+
+  // ===== 第 9 步：希腊字母 =====
+  t = t.replace(/Δ/g, '\\Delta ');
+  t = t.replace(/π/g, '\\pi');
+  t = t.replace(/α/g, '\\alpha');
+  t = t.replace(/β/g, '\\beta');
+  t = t.replace(/γ/g, '\\gamma');
+  t = t.replace(/θ/g, '\\theta');
+  t = t.replace(/λ/g, '\\lambda');
+  t = t.replace(/ξ/g, '\\xi');
+
+  // ===== 第 9.5 步：偏导 ∂ 的专项处理 =====
+  // ∂² → \partial^{2}，∂ → \partial （带尾空格，避免与后面字母粘连）
+  t = t.replace(/∂\^(\{[^}]+\}|[0-9A-Za-z])/g, '\\partial^{$1}');
+  t = t.replace(/∂/g, '\\partial ');
+
+  // ===== 第 10 步：积分符号 =====
+  // ∫[a,b] f(x) dx → \int_{a}^{b}；逗号分隔转上下限
+  t = t.replace(/∫\[([^\]]+)\](\s*[A-Za-z0-9\(\)\^\{\}\\\+\-\*\.\s]+?)(?=d[xyθt]|$)/g, function(m, lim, rest){
+    const parts = lim.split(',');
+    const bounds = parts.length===2 ? '_{'+parts[0].trim()+'}^{'+parts[1].trim()+'}' : '_{'+lim.trim()+'}';
+    return '\\int'+bounds+' '+rest;
+  });
+  // ∫(…) 或 ∫ 后直接跟内容
+  t = t.replace(/∫\(([^()]+)\)/g, '\\int $1');
+  // 命令（如 \pi、2\pi）后紧跟 ∫
+  t = t.replace(/(\\pi|\\[a-zA-Z]+)\s*∫/g, '$1 \\int ');
+  t = t.replace(/(?<![\\a-zA-Z])∫/g, '\\int ');
+
+  // ===== 第 11 步：微分 d（先保护 dy/dx，再做 \,dx 等）=====
+  // dy/dx → 占位保护，避免后续 \,dx 破坏
+  const dfrac = [];
+  t = t.replace(/dy\/dx/g, (m) => { dfrac.push('\\frac{dy}{dx}'); return '\u0003'+(dfrac.length-1)+'\u0004'; });
+  t = t.replace(/dθ/g, '\\,d\\theta');
+  t = t.replace(/dx/g, '\\,dx');
+  t = t.replace(/dy/g, '\\,dy');
+  t = t.replace(/dt/g, '\\,dt');
+  // 还原 dy/dx 占位
+  t = t.replace(/\u0003(\d+)\u0004/g, (m, i) => dfrac[+i]);
+
+  // ===== 第 12 步：乘号 =====
+  t = t.replace(/×/g, '\\times ');
+  t = t.replace(/·/g, '\\cdot ');
+
+  // ===== 第 13 步：不等于号 =====
+  t = t.replace(/≠/g, '\\neq ');
+  t = t.replace(/≤/g, '\\leq ');
+  t = t.replace(/≥/g, '\\geq ');
+  t = t.replace(/±/g, '\\pm ');
+  t = t.replace(/∈/g, '\\in ');
+  t = t.replace(/∪/g, '\\cup ');
+
+  // ===== 占位符还原 =====
+  t = t.replace(/\u0001(\d+)\u0002/g, (m, i) => placeholders[+i]);
+
+  return t;
+}
+
+// 渲染文本：把整段拆成「公式段」与「文字段」，公式段包成 $...$ 交给 MathJax
+function renderMath(text){
+  return text; // toMath 后整体会包含 $...$，MathJax 会自动识别
+}
+
+// 把 toMath 之后的混排文本，自动识别出「数学片段」并包成 $...$，
+// 中文文字与中文标点留在外面。
+function wrapMath(s){
+  if(s==null) return '';
+  // 按 $...$ 切分：$...$ 内是已标注的公式，原样保留；
+  // 其余区段再做「数学片段自动识别包裹」
+  const parts = s.split(/(\$[^$]+\$)/g);
+  let out = '';
+  parts.forEach(part => {
+    if(/^\$[^$]+\$$/.test(part)){
+      out += part; // 已是公式，直接保留
+      return;
+    }
+    // 自动识别数学片段并包 $...$
+    out += autoWrapSegment(part);
+  });
+  return out;
+}
+
+function autoWrapSegment(s){
+  if(!s) return s;
+  let out = '';
+  let last = 0;
+  let m;
+  const segRe = /([\\a-zA-Z0-9\^\_\{\}\(\)\[\]\+\-\*\=\<\>\/\|\,\.\;\:\s]+)/g;
+  while((m = segRe.exec(s)) !== null){
+    const seg = m[1];
+    const before = s.slice(last, m.index);
+    out += before;
+    last = m.index + seg.length;
+    const hasDigit = /\d/.test(seg);
+    const hasCmd = /\\/.test(seg);
+    const hasMath = /[\^\_\{\}\(\)\/\=\+\-]/.test(seg) && /[a-zA-Z0-9]/.test(seg);
+    const trimmed = seg.trim();
+    if(trimmed && (hasDigit || hasCmd || hasMath)){
+      const lead = seg.match(/^\s*/)[0];
+      const trail = seg.match(/\s*$/)[0];
+      const core = seg.slice(lead.length, seg.length - trail.length);
+      if(core && (hasDigit || hasCmd || /[\^\_\{\}\(\)\/\=\+\-]/.test(core))){
+        out += lead + '$' + core + '$' + trail;
+      }else{
+        out += seg;
+      }
+    }else{
+      out += seg;
+    }
+  }
+  out += s.slice(last);
+  return out;
+}
+
+/* ============ 状态 ============ */
+const STORAGE_KEY = 'zbks_math_quiz_v2';
+let state = null;
+let order = null; // 题目展示顺序（无序）
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function defaultState(){
+  return { order: shuffle(Array.from({length:TOTAL},(_,i)=>i)), answers: new Array(TOTAL).fill(null), submitted: false };
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){ return JSON.parse(raw); }
+  }catch(e){}
+  return null;
+}
+
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){}
+}
+
+function clearState(){
+  localStorage.removeItem(STORAGE_KEY);
+  state = null; order = null;
+}
+
+/* ============ 渲染 ============ */
+function show(view){
+  ['startView','quizView','resultView'].forEach(v=>{
+    document.getElementById(v).classList.add('hidden');
+  });
+  document.getElementById(view).classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updatePill(){
+  const el = document.getElementById('pill');
+  if(!state || state.submitted){
+    el.textContent = state && state.submitted ? '已完成测评' : '未开始';
+    return;
+  }
+  const done = state.answers.filter(a=>a!==null).length;
+  el.innerHTML = '已答 <b>'+done+'</b> / '+TOTAL;
+}
+
+function renderStart(){
+  const saved = loadState();
+  const btnResume = document.getElementById('btnResume');
+  const btnReset = document.getElementById('btnReset');
+  const note = document.getElementById('resumeNote');
+  if(saved){
+    const done = (saved.answers||[]).filter(a=>a!==null).length;
+    if(saved.submitted){
+      btnResume.textContent = '查看上次结果';
+      btnResume.classList.remove('hidden');
+      note.textContent = '上次已完成测评（'+done+'/'+TOTAL+' 已作答）。';
+    }else{
+      btnResume.textContent = '继续上次进度（已答 '+done+'/'+TOTAL+'）';
+      btnResume.classList.remove('hidden');
+      note.textContent = '检测到未完成的进度，可继续作答。';
+    }
+    btnReset.classList.remove('hidden');
+  }
+  show('startView');
+}
+
+function renderQuiz(){
+  state = state || defaultState();
+  order = state.order;
+  document.getElementById('quizMeta').textContent = '共 '+TOTAL+' 题 · 无序排列 · 盲做（不显示知识点）';
+  const list = document.getElementById('questionList');
+  list.innerHTML = '';
+  order.forEach((qi, pos)=>{
+    const q = ALL_QUESTIONS[qi];
+    const el = document.createElement('div');
+    el.className = 'q' + (state.answers[pos]!==null ? ' answered':'');
+    let optsHtml = '';
+    if(q.opts && q.opts.length){
+      const keys = ['A','B','C','D','E','F'];
+      optsHtml = '<div class="opts">' + q.opts.map((o,i)=>{
+        const sel = state.answers[pos]===i ? ' sel':'';
+        return '<div class="opt'+sel+'" data-q="'+pos+'" data-a="'+i+'"><span class="key">'+keys[i]+'</span><span>'+wrapMath(toMath(o))+'</span></div>';
+      }).join('') + '</div>';
+    }else{
+      const val = state.answers[pos]!==null ? state.answers[pos] : '';
+      optsHtml = '<input class="input-opt" type="text" data-q="'+pos+'" placeholder="请输入答案" value="'+val.replace(/"/g,'&quot;')+'">';
+    }
+    el.innerHTML = '<div class="qnum">第 '+(pos+1)+' 题</div><div class="qtext">'+wrapMath(toMath(q.q))+'</div>'+optsHtml;
+    list.appendChild(el);
+  });
+
+  // 绑定选项点击
+  list.querySelectorAll('.opt').forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      const pos = +opt.dataset.q;
+      const a = +opt.dataset.a;
+      state.answers[pos] = a;
+      renderProgress();
+      opt.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
+      opt.classList.add('sel');
+      opt.closest('.q').classList.add('answered');
+      saveState();
+    });
+  });
+  // 绑定填空输入
+  list.querySelectorAll('.input-opt').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const pos = +inp.dataset.q;
+      state.answers[pos] = inp.value;
+      inp.closest('.q').classList.add('answered');
+      saveState();
+      renderProgress();
+    });
+  });
+  renderProgress();
+  show('quizView');
+  updatePill();
+  // 触发 MathJax 重新排版
+  if(window.MathJax && MathJax.typesetPromise){
+    MathJax.typesetPromise().catch(()=>{});
+  }
+}
+
+function renderProgress(){
+  const done = state.answers.filter(a=>a!==null).length;
+  document.getElementById('answeredInfo').textContent = '已答 '+done+' / '+TOTAL;
+  document.getElementById('pctInfo').textContent = Math.round(done/TOTAL*100)+'%';
+  document.getElementById('barFill').style.width = (done/TOTAL*100)+'%';
+}
+
+/* ============ 判分 ============ */
+function grade(){
+  const results = [];
+  order.forEach((qi, pos)=>{
+    const q = ALL_QUESTIONS[qi];
+    const userAns = state.answers[pos];
+    let correct = false;
+    if(q.opts && q.opts.length){
+      correct = (userAns === q.ans);
+    }else{
+      const u = (userAns===null? '' : String(userAns).trim());
+      const c = String(q.ans).trim();
+      correct = (u === c);
+    }
+    results.push({ q, pos, userAns, correct });
+  });
+  return results;
+}
+
+function renderResult(){
+  const results = grade();
+  const total = results.length;
+  const correct = results.filter(r=>r.correct).length;
+  const wrong = total - correct;
+  const pct = Math.round(correct/total*100);
+  // 知识点统计
+  const kMap = {};
+  KNOWLEDGE_STATS.forEach(k=>{
+    kMap[k.point] = { ...k, right:0, total:0 };
+  });
+  results.forEach(r=>{
+    kMap[r.q.point].total++;
+    if(r.correct) kMap[r.q.point].right++;
+  });
+  const kList = Object.values(kMap).map(k=>({
+    ...k, rate: k.total ? k.right/k.total : 0,
+    status: (k.right/k.total) >= 0.999 ? 'master' : (k.right/k.total) <= 0 ? 'weak' : 'part'
+  }));
+  const mastered = kList.filter(k=>k.status==='master').length;
+  const weak = kList.filter(k=>k.status==='weak').length;
+  const partial = kList.filter(k=>k.status==='part').length;
+  const masterPct = Math.round(mastered/kList.length*100);
+
+  // 保存结果供 AI 分析模块使用
+  LAST_RESULT = { results, kList, total, correct, wrong, pct, mastered, weak, partial, masterPct };
+
+  // 总结卡片
+  const good = pct>=80, bad = pct<60;
+  const bannerCls = good?'good':(bad?'bad':'warn');
+  const bannerTxt = good?'掌握情况良好，继续巩固！':(bad?'还有较大提升空间，建议重点复习薄弱知识点。':'基础尚可，建议针对薄弱知识点加强练习。');
+  const circumference = 2*Math.PI*45;
+  const dash = circumference * (pct/100);
+
+  document.getElementById('resultSummary').innerHTML =
+    '<div class="result-banner '+bannerCls+'"><b>测评完成！</b> 正确 '+correct+' / '+total+' 题，正确率 '+pct+'%。'+bannerTxt+'</div>'+
+    '<div class="ring-wrap">'+
+      '<div class="ring">'+
+        '<svg width="140" height="140">'+
+          '<circle cx="70" cy="70" r="45" fill="none" stroke="#2a2f3a" stroke-width="12"/>'+
+          '<circle cx="70" cy="70" r="45" fill="none" stroke="#4f8cff" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+dash+' '+circumference+'"/>'+
+        '</svg>'+
+        '<div class="pct">'+pct+'%</div>'+
+      '</div>'+
+      '<div style="flex:1;min-width:220px">'+
+        '<div class="stat-grid">'+
+          '<div class="stat"><div class="num">'+correct+'</div><div class="lbl">答对题数</div></div>'+
+          '<div class="stat bad"><div class="num">'+wrong+'</div><div class="lbl">答错/未答题数</div></div>'+
+          '<div class="stat ok"><div class="num">'+mastered+'</div><div class="lbl">已掌握知识点</div></div>'+
+          '<div class="stat"><div class="num">'+masterPct+'%</div><div class="lbl">已会知识点占比</div></div>'+
+        '</div>'+
+        '<p class="muted" style="font-size:12.5px;margin-top:6px">已掌握 '+mastered+' 个，未掌握 '+weak+' 个，部分掌握 '+partial+' 个（共 '+kList.length+' 个知识点）。</p>'+
+      '</div>'+
+    '</div>';
+
+  // 知识点明细表
+  let tableHtml = '<h2 style="font-size:16px;margin-bottom:12px">知识点掌握明细</h2><table><thead><tr><th>知识点</th><th>答题情况</th><th>掌握度</th></tr></thead><tbody>';
+  kList.forEach(k=>{
+    const tag = k.status==='master' ? '<span class="tag master">已掌握</span>' : (k.status==='weak' ? '<span class="tag weak">未掌握</span>' : '<span class="tag part">部分掌握</span>');
+    tableHtml += '<tr><td>'+k.chapter+' · '+k.point+'</td><td>'+k.right+'/'+k.total+' 题</td><td>'+tag+'</td></tr>';
+  });
+  tableHtml += '</tbody></table>';
+  document.getElementById('resultBreakdown').innerHTML = tableHtml;
+
+  // 逐题解析
+  let ansHtml = '<h2 style="font-size:16px;margin:20px 0 12px">逐题答案与解析</h2>';
+  results.forEach((r, i)=>{
+    const keys = ['A','B','C','D','E','F'];
+    let yourStr, correctStr;
+    if(r.q.opts && r.q.opts.length){
+      yourStr = r.userAns===null ? '未作答' : keys[r.userAns];
+      correctStr = keys[r.q.ans];
+    }else{
+      yourStr = r.userAns===null ? '未作答' : ('“'+r.userAns+'”');
+      correctStr = '“'+r.q.ans+'”';
+    }
+    const mark = r.correct ? '<span class="right">✓ 正确</span>' : '<span class="wrong">✗ 错误</span>';
+    ansHtml += '<div class="card" style="padding:16px">'+
+      '<div style="font-size:13px;color:var(--muted);margin-bottom:6px">第 '+(i+1)+' 题 '+mark+'</div>'+
+      '<div style="font-size:14.5px;margin-bottom:8px">'+wrapMath(toMath(r.q.q))+'</div>'+
+      '<div class="ans-block">你的答案：'+yourStr+'　·　正确答案：'+correctStr+'<br>'+wrapMath(toMath(r.q.explain))+'</div>'+
+      '<div style="margin-top:8px"><span class="knowledge-hint">知识点：'+r.q.point+'</span></div>'+
+    '</div>';
+  });
+  document.getElementById('resultBreakdown').innerHTML += ansHtml;
+
+  state.submitted = true;
+  saveState();
+  show('resultView');
+  initAiPanel();
+  updatePill();
+  // 触发 MathJax 重新排版
+  if(window.MathJax && MathJax.typesetPromise){
+    MathJax.typesetPromise().catch(()=>{});
+  }
+}
+
+/* ============ AI 分析模块 ============ */
+let LAST_RESULT = null;
+const AI_STORAGE_KEY = 'zbks_math_ai_cfg_v2';
+
+function loadAiCfg(){
+  try{ const r = localStorage.getItem(AI_STORAGE_KEY); return r?JSON.parse(r):{}; }catch(e){ return {}; }
+}
+function saveAiCfg(cfg){
+  try{ localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(cfg)); }catch(e){}
+}
+
+function initAiPanel(){
+  const cfg = loadAiCfg();
+  document.getElementById('aiBase').value = cfg.base || 'https://api.deepseek.com/v1';
+  document.getElementById('aiModel').value = cfg.model || 'deepseek-chat';
+  document.getElementById('aiKey').value = cfg.key || '';
+  document.getElementById('aiReport').classList.add('hidden');
+  document.getElementById('aiLoading').classList.add('hidden');
+  document.getElementById('aiConfig').classList.remove('hidden');
+}
+
+function buildAiPrompt(){
+  if(!LAST_RESULT) return '';
+  const r = LAST_RESULT;
+  const wrongList = r.results.filter(x=>!x.correct);
+  const weakPoints = r.kList.filter(k=>k.status!=='master');
+  const keys = ['A','B','C','D','E','F'];
+
+  let lines = [];
+  lines.push('你是一位河南专升本高等数学辅导老师。请根据下面学生的测评结果，做一份个性化分析报告。');
+  lines.push('');
+  lines.push('【总体情况】');
+  lines.push('总题数 '+r.total+'，答对 '+r.correct+'，答错/未答 '+r.wrong+'，正确率 '+r.pct+'%。');
+  lines.push('知识点：已掌握 '+r.mastered+' 个，未掌握 '+r.weak+' 个，部分掌握 '+r.partial+' 个，已会知识点占比 '+r.masterPct+'%。');
+  lines.push('');
+  lines.push('【薄弱知识点及解题思路提示】');
+  weakPoints.forEach(k=>{
+    lines.push('· '+k.chapter+' / '+k.point+'（'+k.right+'/'+k.total+' 对）——解题思路：'+k.tip);
+  });
+  lines.push('');
+  lines.push('【错题明细】');
+  wrongList.forEach((x,i)=>{
+    let correctStr, yourStr;
+    if(x.q.opts && x.q.opts.length){
+      yourStr = x.userAns===null?'未作答':keys[x.userAns];
+      correctStr = keys[x.q.ans];
+    }else{
+      yourStr = x.userAns===null?'未作答':('“'+x.userAns+'”');
+      correctStr = '“'+x.q.ans+'”';
+    }
+    lines.push((i+1)+'. 题干：'+x.q.q+'；正确答案：'+correctStr+'；学生答案：'+yourStr+'；所属知识点：'+x.q.point);
+  });
+  lines.push('');
+  lines.push('请用 Markdown 输出以下内容（直接输出正文，不要额外解释）：');
+  lines.push('1. 【整体诊断】用2-3句话概括学生的掌握水平。');
+  lines.push('2. 【薄弱点分析】针对每个薄弱知识点，说明学生可能卡在哪个环节，用通俗语言点拨解题思路的关键。');
+  lines.push('3. 【错因归类】把错题按错因（如概念不清、计算失误、方法选错、公式不熟、审题偏差）归类，各举1-2例。');
+  lines.push('4. 【补强建议】给出3-5条具体可执行的复习建议，按优先级排序。');
+  lines.push('5. 【下一步计划】给出一个1-2周的分阶段复习安排。');
+  return lines.join('\n');
+}
+
+async function generateAiReport(){
+  const base = document.getElementById('aiBase').value.trim();
+  const model = document.getElementById('aiModel').value.trim();
+  const key = document.getElementById('aiKey').value.trim();
+  if(!base || !key){ alert('请先填写 API 地址和 API Key。'); return; }
+  if(!LAST_RESULT){ alert('暂无测评结果，请先完成测评。'); return; }
+  const prompt = buildAiPrompt();
+  if(!prompt) return;
+
+  saveAiCfg({ base, model, key });
+
+  const btn = document.getElementById('btnAiGen');
+  btn.disabled = true;
+  document.getElementById('aiConfig').classList.add('hidden');
+  document.getElementById('aiLoading').classList.remove('hidden');
+  document.getElementById('aiReport').classList.add('hidden');
+
+  try{
+    const endpoint = base.replace(/\/+$/,'') + '/chat/completions';
+    const resp = await fetch(endpoint, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+key },
+      body: JSON.stringify({
+        model: model || 'gpt-4o-mini',
+        messages:[ { role:'system', content:'你是专业的专升本高数辅导老师，输出用简体中文，Markdown 格式。' }, { role:'user', content: prompt } ],
+        temperature: 0.5
+      })
+    });
+    if(!resp.ok){
+      const errText = await resp.text();
+      throw new Error('接口返回 '+resp.status+'：'+errText.slice(0,200));
+    }
+    const data = await resp.json();
+    const content = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
+    if(!content){ throw new Error('接口未返回有效内容。'); }
+    renderAiReport(content);
+  }catch(e){
+    document.getElementById('aiConfig').classList.remove('hidden');
+    document.getElementById('aiLoading').classList.add('hidden');
+    alert('AI 分析失败：'+e.message+'\n\n请检查 API 地址、Key 和模型名是否正确（需为 OpenAI 兼容接口）。');
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+function renderAiReport(md){
+  const box = document.getElementById('aiReport');
+  box.classList.remove('hidden');
+  document.getElementById('aiLoading').classList.add('hidden');
+  box.innerHTML = '<h2 style="font-size:15px;margin-bottom:10px;color:var(--accent2)">📋 AI 分析报告</h2><div class="ai-report">'+mdToHtml(md)+'</div>';
+  box.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+/* 简易 Markdown → HTML（标题/列表/加粗/分段） */
+function mdToHtml(md){
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const lines = md.split(/\r?\n/);
+  let html = '';
+  let inUl = false, inOl = false;
+  const closeLists = ()=>{ if(inUl){html+='</ul>';inUl=false;} if(inOl){html+='</ol>';inOl=false;} };
+  lines.forEach(line=>{
+    const t = line.trim();
+    if(!t){ closeLists(); return; }
+    // 标题
+    let m = t.match(/^#{1,6}\s+(.*)$/);
+    if(m){ closeLists(); html += '<h3>'+inline(m[1])+'</h3>'; return; }
+    // 无序列表
+    m = t.match(/^[-*]\s+(.*)$/);
+    if(m){ if(!inUl){ closeLists(); html+='<ul>'; inUl=true; } html += '<li>'+inline(m[1])+'</li>'; return; }
+    // 有序列表
+    m = t.match(/^\d+[.)]\s+(.*)$/);
+    if(m){ if(!inOl){ closeLists(); html+='<ol>'; inOl=true; } html += '<li>'+inline(m[1])+'</li>'; return; }
+    // 分隔线
+    if(/^[-*_]{3,}$/.test(t)){ closeLists(); html+='<hr style="border:none;border-top:1px solid var(--line);margin:12px 0">'; return; }
+    // 普通段落
+    closeLists();
+    html += '<p>'+inline(t)+'</p>';
+  });
+  closeLists();
+  return html;
+
+  function inline(s){
+    let out = esc(s);
+    // 加粗
+    out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    // 行内代码
+    out = out.replace(/`([^`]+)`/g, '<code style="background:var(--panel2);padding:1px 6px;border-radius:4px;font-size:13px">$1</code>');
+    return out;
+  }
+}
+
+/* ============ 事件 ============ */
+document.getElementById('btnStart').addEventListener('click', ()=>{
+  if(loadState()){ clearState(); }
+  state = defaultState();
+  saveState();
+  renderQuiz();
+});
+document.getElementById('btnResume').addEventListener('click', ()=>{
+  state = loadState();
+  if(state && state.submitted){
+    renderResult();
+  }else{
+    renderQuiz();
+  }
+});
+document.getElementById('btnReset').addEventListener('click', ()=>{
+  clearState();
+  renderStart();
+});
+document.getElementById('btnReset2').addEventListener('click', ()=>{
+  clearState();
+  renderStart();
+});
+document.getElementById('btnSave').addEventListener('click', ()=>{
+  saveState();
+  const btn = document.getElementById('btnSave');
+  const old = btn.textContent;
+  btn.textContent = '已保存 ✓';
+  setTimeout(()=>{ btn.textContent = old; }, 1200);
+});
+document.getElementById('btnSubmit').addEventListener('click', ()=>{
+  const done = state.answers.filter(a=>a!==null).length;
+  if(done < TOTAL){
+    if(!confirm('还有 '+(TOTAL-done)+' 题未作答，未作答的题将按“未掌握”计入。确定交卷吗？')) return;
+  }
+  renderResult();
+});
+document.getElementById('btnAgain').addEventListener('click', ()=>{
+  clearState();
+  state = defaultState();
+  saveState();
+  renderQuiz();
+});
+document.getElementById('btnAiGen').addEventListener('click', generateAiReport);
+
+/* ============ 演草本 ============ */
+(function(){
+  const win = document.getElementById('scratchWin');
+  const fab = document.getElementById('scratchFab');
+  const head = document.getElementById('scratchHead');
+  const stage = document.getElementById('scratchStage');
+  const canvas = document.getElementById('scratchCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let drawing = false;
+  let tool = 'pen';        // pen | eraser
+  let color = '#1a1a1a';
+  let size = 2;
+  let lastX = 0, lastY = 0;
+  let minimized = false;
+
+  // 初始定位：靠右下、不遮挡题目区（略高于悬浮按钮）
+  function positionDefault(){
+    if(win.style.left || win.style.top) return; // 已手动拖动过则保留
+    const W = window.innerWidth, H = window.innerHeight;
+    const w = win.offsetWidth || 460, h = win.offsetHeight || 380;
+    win.style.left = (W - w - 24) + 'px';
+    win.style.top = (H - h - 100) + 'px';
+  }
+
+  // 初始化画布尺寸（跟随容器，处理 DPR 高清）
+  function resize(){
+    const rect = stage.getBoundingClientRect();
+    if(rect.width === 0 || rect.height === 0) return;
+    // 保存旧内容
+    const old = document.createElement('canvas');
+    old.width = canvas.width; old.height = canvas.height;
+    old.getContext('2d').drawImage(canvas, 0, 0);
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    // 还原内容
+    ctx.drawImage(old, 0, 0, rect.width, rect.height);
+  }
+
+  function getPos(e){
+    const rect = canvas.getBoundingClientRect();
+    const cx = (e.touches ? e.touches[0].clientX : e.clientX);
+    const cy = (e.touches ? e.touches[0].clientY : e.clientY);
+    return { x: cx - rect.left, y: cy - rect.top };
+  }
+
+  function start(e){
+    e.preventDefault();
+    drawing = true;
+    const p = getPos(e);
+    lastX = p.x; lastY = p.y;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, (tool==='eraser'?size*2:size)/2, 0, Math.PI*2);
+    ctx.fillStyle = tool==='eraser' ? '#f5f6f8' : color;
+    ctx.fill();
+  }
+
+  function move(e){
+    if(!drawing) return;
+    e.preventDefault();
+    const p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(p.x, p.y);
+    ctx.strokeStyle = tool==='eraser' ? '#f5f6f8' : color;
+    ctx.lineWidth = tool==='eraser' ? size*2.5 : size;
+    ctx.stroke();
+    lastX = p.x; lastY = p.y;
+  }
+
+  function end(){
+    drawing = false;
+  }
+
+  // 鼠标事件
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', end);
+  // 触摸事件（平板/手机）
+  canvas.addEventListener('touchstart', start, {passive:false});
+  canvas.addEventListener('touchmove', move, {passive:false});
+  canvas.addEventListener('touchend', end);
+
+  // 开关浮窗
+  function open(){
+    win.classList.add('open');
+    positionDefault();
+    minimized = false;
+    resize();
+  }
+  function close(){ win.classList.remove('open'); }
+  function minimize(){
+    minimized = !minimized;
+    stage.style.display = minimized ? 'none' : '';
+    const btn = document.getElementById('scrMin');
+    btn.textContent = minimized ? '□' : '—';
+  }
+  fab.addEventListener('click', ()=>{
+    if(win.classList.contains('open')){ close(); } else { open(); }
+  });
+  document.getElementById('scrClose').addEventListener('click', close);
+  document.getElementById('scrMin').addEventListener('click', minimize);
+
+  // 拖动浮窗（拖标题栏）
+  let drag = false, dx = 0, dy = 0;
+  head.addEventListener('mousedown', (e)=>{
+    if(e.target.closest('.scratch-tool') || e.target.closest('.scratch-close') || e.target.closest('.scratch-min') || e.target.closest('.scratch-swatch') || e.target.closest('.scratch-size')) return;
+    drag = true;
+    const rect = win.getBoundingClientRect();
+    dx = e.clientX - rect.left;
+    dy = e.clientY - rect.top;
+    e.preventDefault();
+  });
+  window.addEventListener('mousemove', (e)=>{
+    if(!drag) return;
+    win.style.left = (e.clientX - dx) + 'px';
+    win.style.top = (e.clientY - dy) + 'px';
+  });
+  window.addEventListener('mouseup', ()=>{ drag = false; });
+
+  // 工具切换
+  const penBtn = document.getElementById('scrPen');
+  const eraserBtn = document.getElementById('scrEraser');
+  penBtn.addEventListener('click', ()=>{ tool='pen'; penBtn.classList.add('active'); eraserBtn.classList.remove('active'); });
+  eraserBtn.addEventListener('click', ()=>{ tool='eraser'; eraserBtn.classList.add('active'); penBtn.classList.remove('active'); });
+
+  // 颜色
+  document.getElementById('scratchColors').addEventListener('click', (e)=>{
+    const sw = e.target.closest('.scratch-swatch');
+    if(!sw) return;
+    document.querySelectorAll('.scratch-swatch').forEach(s=>s.classList.remove('active'));
+    sw.classList.add('active');
+    color = sw.dataset.c;
+  });
+
+  // 粗细
+  document.getElementById('scratchSizes').addEventListener('click', (e)=>{
+    const sz = e.target.closest('.scratch-size');
+    if(!sz) return;
+    document.querySelectorAll('.scratch-size').forEach(s=>s.classList.remove('active'));
+    sz.classList.add('active');
+    size = parseInt(sz.dataset.s, 10);
+  });
+
+  // 清空
+  document.getElementById('scrClear').addEventListener('click', ()=>{
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  });
+
+  // 窗口尺寸变化时重设画布（保留内容）
+  window.addEventListener('resize', resize);
+  // 缩放（resize:both 拖动右下角）后重设画布
+  if(typeof ResizeObserver !== 'undefined'){
+    new ResizeObserver(()=>{ if(win.classList.contains('open') && !minimized) resize(); }).observe(stage);
+  }
+})();
+
+/* ============ AI 配置弹窗 ============ */
+(function(){
+  const overlay = document.getElementById('aiModalOverlay');
+  const fab = document.getElementById('aiFab');
+
+  function open(){
+    const cfg = loadAiCfg();
+    document.getElementById('aiBaseModal').value = cfg.base || 'https://api.deepseek.com/v1';
+    document.getElementById('aiModelModal').value = cfg.model || 'deepseek-chat';
+    document.getElementById('aiKeyModal').value = cfg.key || '';
+    overlay.classList.add('open');
+  }
+  function close(){ overlay.classList.remove('open'); }
+
+  fab.addEventListener('click', open);
+  document.getElementById('aiCancelModal').addEventListener('click', close);
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay) close(); });
+  document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && overlay.classList.contains('open')) close(); });
+
+  document.getElementById('aiSaveModal').addEventListener('click', ()=>{
+    const cfg = {
+      base: document.getElementById('aiBaseModal').value.trim(),
+      model: document.getElementById('aiModelModal').value.trim(),
+      key: document.getElementById('aiKeyModal').value.trim()
+    };
+    saveAiCfg(cfg);
+    // 若结果页 AI 面板正在显示，同步刷新
+    const aiBase = document.getElementById('aiBase');
+    if(aiBase){
+      aiBase.value = cfg.base;
+      document.getElementById('aiModel').value = cfg.model;
+      document.getElementById('aiKey').value = cfg.key;
+    }
+    close();
+    alert('AI 配置已保存 ✓');
+  });
+})();
+
+/* 初始化 */
+renderStart();
+</script>
+</body>
+</html>
