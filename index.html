@@ -1364,6 +1364,15 @@ function renderQuiz(){
     opt.addEventListener('click', ()=>{
       const pos = +opt.dataset.q;
       const a = +opt.dataset.a;
+      // 重复点击已选中选项 => 取消选择
+      if(opt.classList.contains('sel')){
+        opt.classList.remove('sel');
+        delete state.answers[pos];
+        opt.closest('.q').classList.remove('answered');
+        renderProgress();
+        saveState();
+        return;
+      }
       state.answers[pos] = a;
       renderProgress();
       opt.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
