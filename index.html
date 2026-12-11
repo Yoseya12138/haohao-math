@@ -1428,7 +1428,9 @@ function wrapMath(s){
     if(/^\$[^$]+\$$/.test(part)){ out += part; continue; }
     out += autoWrapSegment(part);
   }
-  return out;
+  // 防 HTML 误解析：数学里的 < 会被浏览器当成标签开头吞掉（如 -2<x<2），
+  // 转义成实体后浏览器会还原为 < 字符，MathJax 仍能正确读入
+  return out.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 }
 
 function autoWrapSegment(s){
