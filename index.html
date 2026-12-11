@@ -2816,6 +2816,8 @@ const PW_SESSION_KEY = 'zbks_math_unlocked_v2';
 })();
 
 /* 初始化 */
+// 旧版（190 题全量卷）进度与新结构无法映射，清掉避免残留学生误会
+try{ localStorage.removeItem('zbks_math_quiz_v2'); }catch(e){}
 renderStart();
 </script>
 </body>
