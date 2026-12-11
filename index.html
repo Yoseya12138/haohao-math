@@ -140,7 +140,7 @@ td .tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px
 
 /* ===== 演草本（可拖动浮窗） ===== */
 .scratch-win{
-  position:fixed;z-index:9500;width:460px;height:380px;background:var(--panel);
+  position:fixed;z-index:9500;width:min(460px,94vw);height:min(380px,58vh);background:var(--panel);
   border:1px solid var(--line);border-radius:14px;display:none;flex-direction:column;
   overflow:hidden;box-shadow:0 12px 48px rgba(0,0,0,.5);resize:both;min-width:300px;min-height:240px;
 }
@@ -1061,133 +1061,306 @@ DATA.forEach(ch => {
 
 /* ============ 数学公式自动转 LaTeX ============ */
 // 把题目/选项/解析里的数学源代码符号，转成 MathJax 可视化公式
-// 规则按「先整体后局部」顺序应用，避免互相破坏
+const SUP_MAP = { '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','ⁿ':'n','⁺':'+','⁻':'-','ⁱ':'i' };
+const SUB_MAP = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','ₙ':'n','ₓ':'x','ₖ':'k','ᵢ':'i' };
+const FN_NAMES = ['arcsin','arccos','arctan','sin','cos','tan','cot','sec','csc','ln','lg','log','lim','max','min','exp'];
+
+/* 括号配对辅助 */
+function matchForward(s, openIdx, open, close){
+  let d = 0;
+  for(let j = openIdx; j < s.length; j++){
+    if(s[j] === open) d++;
+    else if(s[j] === close){ d--; if(d === 0) return j; }
+  }
+  return -1;
+}
+function matchBack(s, closeIdx, open, close){
+  let d = 0;
+  for(let j = closeIdx; j >= 0; j--){
+    if(s[j] === close) d++;
+    else if(s[j] === open){ d--; if(d === 0) return j; }
+  }
+  return -1;
+}
+
+/* 分式操作数合法性判断：含等号/中文/标点的一律不当作分式操作数，避免吞掉整句 */
+function operandOk(txt){
+  if(!txt) return false;
+  if(txt.length > 60) return false;
+  if(/[=，。；：、？]/.test(txt)) return false;
+  if(/[\u4e00-\u9fa5]/.test(txt)) return false;
+  if(FN_NAMES.indexOf(txt.trim()) >= 0) return false;
+  if(/^[+\-*]$/.test(txt.trim())) return false;
+  return true;
+}
+
+/* 从斜杠位置向左读一个「简单操作数」 */
+function readLeftOperand(s, slash){
+  let i = slash - 1;
+  while(i >= 0 && s[i] === ' ') i--;
+  if(i < 0) return null;
+  let start = -1;
+  const c = s[i];
+
+  if(c === ')' || c === ']'){
+    const open = c === ')' ? '(' : '[';
+    const m = matchBack(s, i, open, c);
+    if(m < 0) return null;
+    start = m;
+  } else if(c === '|'){
+    let j = i - 1;
+    while(j >= 0 && s[j] !== '|') j--;
+    if(j < 0) return null;
+    start = j;
+  } else if(c === '}'){
+    const m = matchBack(s, i, '{', '}');
+    if(m < 0) return null;
+    // 上标/下标结尾：属于更左边的基，继续向左读并整体保留
+    if(m >= 1 && (s[m - 1] === '^' || s[m - 1] === '_')){
+      const base = readLeftOperand(s, m - 1);
+      if(!base) return null;
+      return { start: base.start, text: s.slice(base.start, slash).trim() };
+    }
+    let k = m - 1;
+    const nameEnd = k;
+    while(k >= 0 && /[A-Za-z]/.test(s[k])) k--;
+    if(k >= 0 && s[k] === '\\'){
+      start = k;
+      const name = s.slice(k + 1, nameEnd + 1);
+      if(name === 'frac'){
+        // \frac{..}{..} 的第二个参数：再向左吸收第一个参数与命令名
+        let j = k - 1;
+        if(j >= 0 && s[j] === '}'){
+          const mm = matchBack(s, j, '{', '}');
+          if(mm >= 0){
+            let k2 = mm - 1;
+            while(k2 >= 0 && /[A-Za-z]/.test(s[k2])) k2--;
+            start = (k2 >= 0 && s[k2] === '\\') ? k2 : mm;
+          }
+        }
+      } else if(name === 'int' || name === 'iint' || name === 'iiint'){
+        // 吸收上下限
+        let j = k - 1;
+        while(j >= 0 && s[j] === '}'){
+          const mm = matchBack(s, j, '{', '}');
+          if(mm < 0) break;
+          start = mm;
+          j = mm - 1;
+          if(j >= 0 && (s[j] === '^' || s[j] === '_')) j--;
+        }
+      }
+    } else {
+      start = m;
+    }
+  } else if(/[A-Za-z0-9]/.test(c)){
+    let k = i;
+    while(k >= 0 && /[A-Za-z0-9.]/.test(s[k])) k--;
+    start = k + 1;
+    // 整体是命令名（如 \pi）
+    if(start >= 1 && s[start - 1] === '\\'){
+      let k2 = start - 2;
+      while(k2 >= 0 && /[A-Za-z]/.test(s[k2])) k2--;
+      if(k2 >= 0 && s[k2] === '\\') start = k2;
+    }
+  } else {
+    return null;
+  }
+
+  const text = s.slice(start, slash).trim();
+  return text ? { start, text } : null;
+}
+
+/* 从斜杠右侧读一个「简单操作数」 */
+function readRightOperand(s, from){
+  let i = from;
+  while(i < s.length && s[i] === ' ') i++;
+  if(i >= s.length) return null;
+  let end = -1;
+  const c = s[i];
+
+  if(c === '(' || c === '['){
+    const close = c === '(' ? ')' : ']';
+    const m = matchForward(s, i, c, close);
+    if(m < 0) return null;
+    end = m + 1;
+    if(s[end] === '^'){
+      if(s[end + 1] === '{'){ const mm = matchForward(s, end + 1, '{', '}'); if(mm > 0) end = mm + 1; }
+      else if(/[A-Za-z0-9]/.test(s[end + 1] || '')) end = end + 2;
+    }
+  } else if(c === '|'){
+    let j = i + 1;
+    while(j < s.length && s[j] !== '|') j++;
+    if(j >= s.length) return null;
+    end = j + 1;
+  } else if(c === '\\'){
+    let k = i + 1;
+    while(k < s.length && /[A-Za-z]/.test(s[k])) k++;
+    end = k;
+    const cmdName = s.slice(i + 1, k);
+    if(s[end] === '{'){ const mm = matchForward(s, end, '{', '}'); if(mm > 0) end = mm + 1; }
+    if(s[end] === '^'){
+      if(s[end + 1] === '{'){ const mm = matchForward(s, end + 1, '{', '}'); if(mm > 0) end = mm + 1; }
+    }
+    // 单符号命令（\partial、\Delta、\sin 等）后紧跟的变量一并吸收
+    const selfParm = ['int','iint','iiint','frac','sqrt','left','right','begin','end'];
+    if(selfParm.indexOf(cmdName) < 0 && s[end] === ' '){
+      let j = end;
+      while(j < s.length && s[j] === ' ') j++;
+      if(j < s.length && /[A-Za-z0-9]/.test(s[j])){
+        let k2 = j;
+        while(k2 < s.length && /[A-Za-z0-9.]/.test(s[k2])) k2++;
+        end = k2;
+        if(s[end] === '^'){
+          if(s[end + 1] === '{'){ const mm = matchForward(s, end + 1, '{', '}'); if(mm > 0) end = mm + 1; }
+          else if(/[A-Za-z0-9]/.test(s[end + 1] || '')) end = end + 2;
+        }
+      }
+    }
+  } else if(/[A-Za-z0-9]/.test(c)){
+    let k = i;
+    while(k < s.length && /[A-Za-z0-9.]/.test(s[k])) k++;
+    end = k;
+    if(s[end] === '^'){
+      if(s[end + 1] === '{'){ const mm = matchForward(s, end + 1, '{', '}'); if(mm > 0) end = mm + 1; }
+      else if(/[A-Za-z0-9]/.test(s[end + 1] || '')) end = end + 2;
+    }
+  } else {
+    return null;
+  }
+
+  const text = s.slice(i, end).trim();
+  return text ? { end, text } : null;
+}
+
+/* 分式转换：平衡扫描，只在左右都是简单操作数时转 \frac，绝不跨等号/中文 */
+function convertFracs(t){
+  let out = t;
+  for(let pass = 0; pass < 40; pass++){
+    let res = '';
+    let i = 0, copied = 0, changed = false;
+    while(i < out.length){
+      if(out[i] === '/'){
+        const L = readLeftOperand(out, i);
+        const R = readRightOperand(out, i + 1);
+        if(L && R && L.start >= copied && operandOk(L.text) && operandOk(R.text)){
+          // 用 copied 指针从原串复制，避免已替换段长度变化导致索引错位；
+          // L.start < copied 说明该斜杠嵌套在已替换的分式里，留到下一轮再处理
+          res += out.slice(copied, L.start) + '\\frac{' + L.text + '}{' + R.text + '}';
+          i = R.end;
+          copied = R.end;
+          changed = true;
+          continue;
+        }
+      }
+      i++;
+    }
+    res += out.slice(copied);
+    out = res;
+    if(!changed) break;
+  }
+  return out;
+}
+
 function toMath(s){
-  if(s==null) return '';
-  let t = s;
-  // 已用 $...$ 显式标注的公式先保护起来（占位）
-  const placeholders = [];
-  t = t.replace(/\$([^$]+)\$/g, (m, inner) => {
-    placeholders.push('$' + inner + '$');
-    return '\u0001' + (placeholders.length-1) + '\u0002';
+  if(s == null) return '';
+  let t = String(s);
+
+  // 0) 保护已显式标注的 $...$
+  const ph = [];
+  t = t.replace(/\$([^$]+)\$/g, (m, inner) => { ph.push('$' + inner + '$'); return '\u0001' + (ph.length - 1) + '\u0002'; });
+
+  // 1) Unicode 上/下标：连续序列整体转换（修复 xⁿ⁻¹ → x^{n-1}）
+  t = t.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ⁺⁻ⁱ]+/g, run => '^{' + run.split('').map(c => SUP_MAP[c] || '').join('') + '}');
+  t = t.replace(/[₀₁₂₃₄₅₆₇₈₉ₙₓₖᵢ]+/g, run => '_{' + run.split('').map(c => SUB_MAP[c] || '').join('') + '}');
+  t = t.replace(/\^\{([^{}]*)\}\^\{([^{}]*)\}/g, '^{$1$2}');
+  t = t.replace(/_\{([^{}]*)\}_\{([^{}]*)\}/g, '_{$1$2}');
+
+  // 2) ASCII 上标：^(...) / ^-1 / ^x（已带花括号的不再处理）
+  t = t.replace(/\^\s*\(([^()]*)\)/g, '^{$1}');
+  t = t.replace(/\^\s*([+\-]?\d+|[A-Za-z0-9])/g, '^{$1}');
+
+  // 3) 根号
+  t = t.replace(/√\s*\(([^()]*)\)/g, '\\sqrt{$1}');
+  t = t.replace(/√\s*\[([^\]]*)\]/g, '\\sqrt{$1}');
+  t = t.replace(/√\s*\{([^{}]*)\}/g, '\\sqrt{$1}');
+  t = t.replace(/√\s*([0-9A-Za-z])/g, '\\sqrt{$1}');
+
+  // 4) 重积分 / 二重积分（区域 D 作下标）
+  t = t.replace(/∫\s*∫\s*∫\s*_?\s*D(?![A-Za-z])/g, '\\iiint_{D}');
+  t = t.replace(/∫\s*∫\s*_?\s*D(?![A-Za-z])/g, '\\iint_{D}');
+  t = t.replace(/∫\s*∫\s*∫/g, '\\iiint ');
+  t = t.replace(/∫\s*∫/g, '\\iint ');
+
+  // 5) 定积分上下限 ∫[a,b]（必须在 ∫ 通用替换之前）
+  t = t.replace(/∫\s*\[([^\]]*)\]/g, (m, inner) => {
+    const p = inner.split(',');
+    if(p.length === 2) return '\\int_{' + p[0].trim() + '}^{' + p[1].trim() + '}';
+    return '\\int_{' + inner.trim() + '}';
   });
 
-  // ===== 第 1 步：先把所有 Unicode 上/下标换成 ASCII 占位，统一后续处理 =====
-  // 上标
-  const supMap = { '²':'^2','³':'^3','⁴':'^4','⁵':'^5','⁶':'^6','⁷':'^7','⁸':'^8','⁹':'^9','⁰':'^0','¹':'^1','ⁿ':'^n','⁺':'^+' };
-  t = t.replace(/[²³⁴⁵⁶⁷⁸⁹⁰¹ⁿ⁺]/g, c => supMap[c] || c);
-  // 负号上标 ⁻ 单独处理：紧跟数字时作为负号（如 ⁻¹ → 上标 -1），否则作为 ^-
-  t = t.replace(/⁻([⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ])/g, '^-$1');
-  t = t.replace(/⁻/g, '^-');
-  // 下标
-  const subMap = { '₀':'_0','₁':'_1','₂':'_2','₃':'_3','₄':'_4','ₙ':'_n' };
-  t = t.replace(/[₀₁₂₃₄ₙ]/g, c => subMap[c] || c);
+  // 6) lim 极限
+  t = t.replace(/lim\s*\(\s*\(([^()]+,[^()]+)\)\s*→\s*\(([^()]+,[^()]+)\)\s*\)/g, '\\lim_{($1)\\to ($2)}');
+  t = t.replace(/lim\s*\(\s*([^()]+?)\s*\)/g, '\\lim_{$1}');
+  t = t.replace(/(?<![A-Za-z\\])lim(?![A-Za-z])/g, '\\lim ');
 
-  // ===== 第 2 步：lim 极限（先于分式，避免 lim(...) 被误切）=====
-  // 处理 lim((x,y)→(0,0)) 这种嵌套：先把「((x,y)→(0,0))」整体捕获
-  t = t.replace(/lim\(\(([^()]+,[^()]+)\)→\(([^()]+,[^()]+)\)\)/g, '\\lim_{($1)\\to ($2)}');
-  // 处理 lim((x,y)→(0,0)) 的简化形：lim( (..) , (..) ) → 用占位保护
-  t = t.replace(/lim\(\(([^()]+)\)→\(([^()]+)\)\)/g, '\\lim_{($1)\\to ($2)}');
-  t = t.replace(/lim\(([^()]+)\)/g, '\\lim_{$1}');
-  t = t.replace(/(?<![a-zA-Z\\])lim(?![a-zA-Z\\])/g, '\\lim');
-
-  // ===== 第 3 步：根号 √(...) / √[...] / √x =====
-  t = t.replace(/√\(([^()]+)\)/g, '\\sqrt{$1}');
-  t = t.replace(/√\[([^\]]+)\]/g, '\\sqrt{$1}');
-  t = t.replace(/√([0-9A-Za-z])/g, '\\sqrt{$1}');
-
-  // ===== 第 4 步：上标（先把 ASCII ^ 转成 ^{...}，确保后续分式能正确识别完整分子）=====
-  // ^(...) 括号上标，如 e^(2x)、x^(x-1)、(1+x)^(1/x)
-  t = t.replace(/([A-Za-z0-9\)\]\}])\^\(([^()]+)\)/g, '$1^{$2}');
-  // ^后跟多个字符（如 x^2x 少见，但 e^xy 常见）→ 只吃紧跟的单个原子
-  t = t.replace(/([A-Za-z0-9\)\]\}])\^([A-Za-z0-9\+\-])/g, '$1^{$2}');
-  // 处理 (…)² 这类「括号后的 Unicode 上标」
-  t = t.replace(/(\)|\])\^([A-Za-z0-9\+\-]+)/g, '$1^{$2}');
-  // 合并连续的 ^{a}^{b} → ^{ab}（如 x^n 后跟 ^-1 → x^{n-1}）
-  t = t.replace(/\^\{([^}]+)\}\^\{([^}]+)\}/g, '^{$1$2}');
-
-  // ===== 第 5 步：分式（通用「分子/分母」，上标已用 {} 保护）=====
-  // 括号/绝对值/复杂分子 除以 简单分母
-  t = t.replace(new RegExp('(\\([^()]+\\)|\\|[^|]+\\|)\\/([0-9A-Za-zπ])(\\^\\{[^}]+\\})?(?![A-Za-z0-9])','g'), '\\frac{$1}{$2$3}');
-  // 简单分子 除以 括号/绝对值 分母
-  t = t.replace(new RegExp('(\\d+|[A-Za-zπ])(\\^\\{[^}]+\\})?\\/(\\([^()]+\\)|\\|[^|]+\\|)','g'), '\\frac{$1$2}{$3}');
-  // 括号 / 括号（含嵌套括号，用最小匹配）
-  t = t.replace(/(\(.+?\))\/(\(.+?\))/g, '\\frac{$1}{$2}');
-  // 简单 / 简单（数字、字母、π，可带上标），排除区间 [x,y]
-  t = t.replace(new RegExp('(^|[^\\\\a-zA-Z0-9])(\\d+|[A-Za-zπ])(\\^\\{[^}]+\\})?\\/(\\d+|[A-Za-zπ])(\\^\\{[^}]+\\})?(?![A-Za-z0-9])','g'), '$1\\frac{$2$3}{$4$5}');
-  // 数字/函数名 如 1/sin x、1/ln x、1/cos x
-  t = t.replace(new RegExp('(\\d+|x|y|[A-Za-zπ])\\/(sin|cos|tan|cot|ln|arctan|arcsin|arccos)','g'), '\\frac{$1}{$2}');
-  // 带 ^ 上标的变量 / 数字：x^{2}/2、x^{3}/3、x^{2}/x
-  t = t.replace(/([A-Za-z])\^\{([^}]+)\}\/(\d+|[A-Za-z])/g, '\\frac{$1^{$2}}{$3}');
-  // 数字 除以 带上标的变量：1/x^{2}、1/x^{3}
-  t = t.replace(/(\d+|[A-Za-z])\/([A-Za-z])\^\{([^}]+)\}/g, '\\frac{$1}{$2^{$3}}');
-  // 形如 2π/3、2\pi/3 的「系数π/数字」
-  t = t.replace(/(\d+)(\\pi|π)\/(\d+)/g, '\\frac{$1\\pi}{$3}');
-  t = t.replace(/(\d+)\/(\d+)(\\pi|π)/g, '\\frac{$1}{$2\\pi}');
-  // ∂²z/∂x² 这类偏导分式：∂.../∂...
-  t = t.replace(/(\\partial(?:\^\{[^}]+\})?[A-Za-z]?)\/(\\partial(?:\^\{[^}]+\})?[A-Za-z]?)/g, '\\frac{$1}{$2}');
-
-  // ===== 第 6 步：下标 x_0 =====
-  t = t.replace(/([A-Za-z])_([0-9A-Za-z])/g, '$1_{$2}');
-
-  // ===== 第 7 步：常见函数名转正体 =====
-  t = t.replace(/ln\s*(?=[a-zA-Z0-9\(])/g, '\\ln ');
-  t = t.replace(/(?<![a-zA-Z])sin(?![a-zA-Z])/g, '\\sin');
-  t = t.replace(/(?<![a-zA-Z])cos(?![a-zA-Z])/g, '\\cos');
-  t = t.replace(/(?<![a-zA-Z])tan(?![a-zA-Z])/g, '\\tan');
-  t = t.replace(/(?<![a-zA-Z])cot(?![a-zA-Z])/g, '\\cot');
-  t = t.replace(/(?<![a-zA-Z])arctan(?![a-zA-Z])/g, '\\arctan');
-  t = t.replace(/(?<![a-zA-Z])arcsin(?![a-zA-Z])/g, '\\arcsin');
-  t = t.replace(/(?<![a-zA-Z])arccos(?![a-zA-Z])/g, '\\arccos');
-
-  // ===== 第 8 步：无穷、箭头 =====
-  t = t.replace(/∞/g, '\\infty');
-  t = t.replace(/→/g, '\\to ');
-
-  // ===== 第 9 步：希腊字母 =====
-  t = t.replace(/Δ/g, '\\Delta ');
-  t = t.replace(/π/g, '\\pi');
-  t = t.replace(/α/g, '\\alpha');
-  t = t.replace(/β/g, '\\beta');
-  t = t.replace(/γ/g, '\\gamma');
-  t = t.replace(/θ/g, '\\theta');
-  t = t.replace(/λ/g, '\\lambda');
-  t = t.replace(/ξ/g, '\\xi');
-
-  // ===== 第 9.5 步：偏导 ∂ 的专项处理 =====
-  // ∂² → \partial^{2}，∂ → \partial （带尾空格，避免与后面字母粘连）
-  t = t.replace(/∂\^(\{[^}]+\}|[0-9A-Za-z])/g, '\\partial^{$1}');
+  // 7) 偏导（先于分式，避免 ∂ 阻断操作数识别）
+  t = t.replace(/∂\s*\^\{([^{}]*)\}/g, '\\partial^{$1}');
   t = t.replace(/∂/g, '\\partial ');
 
-  // ===== 第 10 步：积分符号 =====
-  // ∫[a,b] f(x) dx → \int_{a}^{b}；逗号分隔转上下限
-  t = t.replace(/∫\[([^\]]+)\](\s*[A-Za-z0-9\(\)\^\{\}\\\+\-\*\.\s]+?)(?=d[xyθt]|$)/g, function(m, lim, rest){
-    const parts = lim.split(',');
-    const bounds = parts.length===2 ? '_{'+parts[0].trim()+'}^{'+parts[1].trim()+'}' : '_{'+lim.trim()+'}';
-    return '\\int'+bounds+' '+rest;
-  });
-  // ∫(…) 或 ∫ 后直接跟内容
-  t = t.replace(/∫\(([^()]+)\)/g, '\\int $1');
-  // 命令（如 \pi、2\pi）后紧跟 ∫
-  t = t.replace(/(\\pi|\\[a-zA-Z]+)\s*∫/g, '$1 \\int ');
-  t = t.replace(/(?<![\\a-zA-Z])∫/g, '\\int ');
+  // 7.9) 二阶导数 d²y/dx² → \frac{d^{2}y}{dx^{2}}
+  t = t.replace(/d\^\{([^{}]*)\}\s*([A-Za-z])\s*\/\s*d\s*([A-Za-z])\s*\^\s*\{([^{}]*)\}/g, '\\frac{d^{$1}$2}{d$3^{$4}}');
 
-  // ===== 第 11 步：微分 d（先保护 dy/dx，再做 \,dx 等）=====
-  // dy/dx → 占位保护，避免后续 \,dx 破坏
+  // 8) 保护 dX/dY 这类导数分式（避免被微分 \,dx 破坏、避免 d 与 \theta 被拆开）
   const dfrac = [];
-  t = t.replace(/dy\/dx/g, (m) => { dfrac.push('\\frac{dy}{dx}'); return '\u0003'+(dfrac.length-1)+'\u0004'; });
-  t = t.replace(/dθ/g, '\\,d\\theta');
-  t = t.replace(/dx/g, '\\,dx');
-  t = t.replace(/dy/g, '\\,dy');
-  t = t.replace(/dt/g, '\\,dt');
-  // 还原 dy/dx 占位
-  t = t.replace(/\u0003(\d+)\u0004/g, (m, i) => dfrac[+i]);
+  const GRK = { 'θ': '\\theta ', 'α': '\\alpha ', 'β': '\\beta ', 'Δ': '\\Delta ' };
+  t = t.replace(/d\s*([A-Za-zθ])\s*\/\s*d\s*([A-Za-zθ])/g, (m, a, b) => {
+    dfrac.push('\\frac{d' + (GRK[a] || a) + '}{d' + (GRK[b] || b) + '}');
+    return '\u0003' + (dfrac.length - 1) + '\u0004';
+  });
 
-  // ===== 第 12 步：乘号 =====
+  // 8.5) 希腊字母提前转换（Δ、θ 等参与分式操作数识别；π 单独在下面处理）
+  t = t.replace(/Δ/g, '\\Delta ');
+  t = t.replace(/α/g, '\\alpha ');
+  t = t.replace(/β/g, '\\beta ');
+  t = t.replace(/γ/g, '\\gamma ');
+  t = t.replace(/θ/g, '\\theta ');
+  t = t.replace(/λ/g, '\\lambda ');
+  t = t.replace(/ξ/g, '\\xi ');
+
+  // 8.6) 偏导分式 ∂²z/∂x² → \frac{\partial^{2}z}{\partial x^{2}}
+  t = t.replace(/(\\partial(?:\^\{[^{}]*\})?\s*[A-Za-z])\s*\/\s*(\\partial(?:\s*[A-Za-z](?:\^\{[^{}]*\})?)?)/g, '\\frac{$1}{$2}');
+
+  // 8.7) 三角函数/对数相除：sin x/cos x → \frac{\sin x}{\cos x}
+  t = t.replace(/(sin|cos|tan|cot|ln)\s+([A-Za-z])\s*\/\s*(sin|cos|tan|cot|ln)\s+([A-Za-z])/g,
+    (m, a, b2, c2, d2) => '\\frac{\\' + a + ' ' + b2 + '}{\\' + c2 + ' ' + d2 + '}');
+
+  // 9) 含 π 的分式（π 不是字母数字，扫描前先处理）
+  t = t.replace(/(\d+)\s*π\s*\/\s*(\d+)/g, '\\frac{$1\\pi}{$2}');
+  t = t.replace(/(\d+)\s*\/\s*(\d+)\s*π/g, '\\frac{$1}{$2\\pi}');
+  t = t.replace(/π\s*\/\s*(\d+)/g, '\\frac{\\pi}{$1}');
+  t = t.replace(/π/g, '\\pi ');
+
+  // 10) 分式（平衡扫描）
+  t = convertFracs(t);
+
+  // 11) 微分 d（dx dy dt dθ du dv ds）
+  t = t.replace(/(?<![,{])(d[xyθtuvs])/g, '\\,$1');
+
+  // 12) 剩余积分号
+  t = t.replace(/∫\s*/g, '\\int ');
+
+  // 13) 函数名 → 正体命令（排除已是命令的）
+  t = t.replace(/(?<![A-Za-z\\])(arcsin|arccos|arctan|sin|cos|tan|cot|sec|csc|ln|lg)(?![A-Za-z])/g, '\\$1 ');
+
+  // 14) 无穷、箭头
+  t = t.replace(/∞/g, '\\infty ');
+  t = t.replace(/→/g, '\\to ');
+
+  // 15) 希腊字母（已在 8.5 / 9 步转换完毕）
+
+  // 16) 运算符符号
   t = t.replace(/×/g, '\\times ');
   t = t.replace(/·/g, '\\cdot ');
-
-  // ===== 第 13 步：不等于号 =====
   t = t.replace(/≠/g, '\\neq ');
   t = t.replace(/≤/g, '\\leq ');
   t = t.replace(/≥/g, '\\geq ');
@@ -1195,61 +1368,94 @@ function toMath(s){
   t = t.replace(/∈/g, '\\in ');
   t = t.replace(/∪/g, '\\cup ');
 
-  // ===== 占位符还原 =====
-  t = t.replace(/\u0001(\d+)\u0002/g, (m, i) => placeholders[+i]);
+  // 17) 还原占位
+  t = t.replace(/\u0003(\d+)\u0004/g, (m, i) => dfrac[+i]);
+  t = t.replace(/\u0001(\d+)\u0002/g, (m, i) => ph[+i]);
 
   return t;
 }
 
-// 渲染文本：把整段拆成「公式段」与「文字段」，公式段包成 $...$ 交给 MathJax
-function renderMath(text){
-  return text; // toMath 后整体会包含 $...$，MathJax 会自动识别
+/* 剔除片段首尾不成对的括号，避免「( \ln x²」这类括号被裹进公式造成不配对 */
+function trimUnbalanced(core){
+  let c = core;
+  let guard = 0;
+  while(guard++ < 8 && c.length > 1){
+    const first = c[0], last = c[c.length - 1];
+    const openCount = (c.match(/[([]/g) || []).length;
+    const closeCount = (c.match(/[)\]]/g) || []).length;
+    if((first === '(' || first === '[') && closeCount < openCount){
+      c = c.slice(1);
+      continue;
+    }
+    if((last === ')' || last === ']') && openCount < closeCount){
+      c = c.slice(0, -1);
+      continue;
+    }
+    break;
+  }
+  return c;
 }
 
-// 把 toMath 之后的混排文本，自动识别出「数学片段」并包成 $...$，
-// 中文文字与中文标点留在外面。
+/* 判断一段字符「看起来是不是数学公式」，决定要不要包成 $...$ */
+function looksLikeMath(core){
+  const c = core.trim();
+  if(!c) return false;
+  if(/[\u4e00-\u9fa5]/.test(c)) return false;
+  // 单个非字母数字符号（如 ×、=）不单独成公式，避免碎片
+  if(c.length === 1 && !/[A-Za-z0-9]/.test(c)) return false;
+  if(/\\[A-Za-z]/.test(c)) return true;          // 含 LaTeX 命令
+  if(/[\^\_\{\}\/]/.test(c)) return true;        // 含上下标/分式结构
+  if(/[=<>]/.test(c)) return true;               // 关系符
+  if(/[≤≥≠±∈∪×·→∂∞′']/.test(c)) return true;    // 数学符号/导数撇号
+  const hasLetter = /[A-Za-z]/.test(c);
+  const hasDigit = /[0-9]/.test(c);
+  if(hasLetter && hasDigit) return true;         // 2x、x1
+  if(hasLetter && /[+\-*]/.test(c)) return true; // x+y
+  if(/^[A-Za-z]\s*[\(\[]/.test(c)) return true;  // f(x)、A[n]
+  if(hasDigit && /[\)\]]$/.test(c)) return true; // (0,1] 区间
+  if(/^\d+(\.\d+)?$/.test(c)) return false;      // 纯数字不包（文本字体视觉一致）
+  if(hasDigit) return true;
+  return false;
+}
+
+/* 把 toMath 之后的混排文本，自动识别出数学片段并包成 $...$，中文留在外面 */
 function wrapMath(s){
-  if(s==null) return '';
-  // 按 $...$ 切分：$...$ 内是已标注的公式，原样保留；
-  // 其余区段再做「数学片段自动识别包裹」
-  const parts = s.split(/(\$[^$]+\$)/g);
+  if(s == null) return '';
+  const parts = String(s).split(/(\$[^$]+\$)/g);
   let out = '';
-  parts.forEach(part => {
-    if(/^\$[^$]+\$$/.test(part)){
-      out += part; // 已是公式，直接保留
-      return;
-    }
-    // 自动识别数学片段并包 $...$
+  for(let pi = 0; pi < parts.length; pi++){
+    const part = parts[pi];
+    if(/^\$[^$]+\$$/.test(part)){ out += part; continue; }
     out += autoWrapSegment(part);
-  });
+  }
   return out;
 }
 
 function autoWrapSegment(s){
   if(!s) return s;
+  const segRe = /[\\A-Za-z0-9\^\_\{\}\(\)\[\]\+\-\*\/\|\,\.\;\:\'′\=<>≤≥≠±∈∪×·→∂∞\s]+/g;
   let out = '';
-  let last = 0;
-  let m;
-  const segRe = /([\\a-zA-Z0-9\^\_\{\}\(\)\[\]\+\-\*\=\<\>\/\|\,\.\;\:\s]+)/g;
+  let last = 0, m;
   while((m = segRe.exec(s)) !== null){
-    const seg = m[1];
-    const before = s.slice(last, m.index);
-    out += before;
+    const seg = m[0];
+    out += s.slice(last, m.index);
     last = m.index + seg.length;
-    const hasDigit = /\d/.test(seg);
-    const hasCmd = /\\/.test(seg);
-    const hasMath = /[\^\_\{\}\(\)\/\=\+\-]/.test(seg) && /[a-zA-Z0-9]/.test(seg);
-    const trimmed = seg.trim();
-    if(trimmed && (hasDigit || hasCmd || hasMath)){
-      const lead = seg.match(/^\s*/)[0];
-      const trail = seg.match(/\s*$/)[0];
-      const core = seg.slice(lead.length, seg.length - trail.length);
-      if(core && (hasDigit || hasCmd || /[\^\_\{\}\(\)\/\=\+\-]/.test(core))){
-        out += lead + '$' + core + '$' + trail;
-      }else{
-        out += seg;
-      }
-    }else{
+    const lead = (seg.match(/^\s*/) || [''])[0];
+    const trail = (seg.match(/\s*$/) || [''])[0];
+    let core = seg.slice(lead.length, seg.length - trail.length);
+    // 把首尾不成对的括号留在公式外，避免 $(\(\ln x^{2}$ 这种不配对
+    let headCut = '', tailCut = '';
+    for(let g = 0; g < 8 && core.length > 1; g++){
+      const opens = (core.match(/[(\[]/g) || []).length;
+      const closes = (core.match(/[)\]]/g) || []).length;
+      if((core[0] === '(' || core[0] === '[') && closes < opens){ headCut += core[0]; core = core.slice(1); continue; }
+      const lc = core[core.length - 1];
+      if((lc === ')' || lc === ']') && opens < closes){ tailCut = lc + tailCut; core = core.slice(0, -1); continue; }
+      break;
+    }
+    if(core && looksLikeMath(core)){
+      out += lead + headCut + '$' + core + '$' + tailCut + trail;
+    } else {
       out += seg;
     }
   }
@@ -1278,7 +1484,24 @@ function defaultState(){
 function loadState(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
-    if(raw){ return JSON.parse(raw); }
+    if(!raw) return null;
+    const st = JSON.parse(raw);
+    if(!st || typeof st !== 'object') return null;
+    // 题库可能变过：order 不合法就重排
+    const validOrder = Array.isArray(st.order) && st.order.length === TOTAL &&
+      st.order.every(i => typeof i === 'number' && i >= 0 && i < ALL_QUESTIONS.length);
+    if(!validOrder){ st.order = shuffle(Array.from({length:TOTAL}, (_, i) => i)); }
+    // answers 补齐到 TOTAL，空洞/空串统一成 null（避免把未答算成已答）
+    const ans = new Array(TOTAL).fill(null);
+    for(let i = 0; i < TOTAL; i++){
+      const v = Array.isArray(st.answers) ? st.answers[i] : null;
+      if(v === undefined || v === '') continue;
+      if(typeof v === 'string' && v.trim() === '') continue;
+      ans[i] = v;
+    }
+    st.answers = ans;
+    st.submitted = !!st.submitted;
+    return st;
   }catch(e){}
   return null;
 }
@@ -1309,7 +1532,7 @@ function updatePill(){
     el.textContent = state && state.submitted ? '已完成测评' : '未开始';
     return;
   }
-  const done = state.answers.filter(a=>a!==null).length;
+  const done = state.answers.filter(a=>a!=null).length;
   el.innerHTML = '已答 <b>'+done+'</b> / '+TOTAL;
 }
 
@@ -1319,7 +1542,7 @@ function renderStart(){
   const btnReset = document.getElementById('btnReset');
   const note = document.getElementById('resumeNote');
   if(saved){
-    const done = (saved.answers||[]).filter(a=>a!==null).length;
+    const done = (saved.answers||[]).filter(a=>a!=null).length;
     if(saved.submitted){
       btnResume.textContent = '查看上次结果';
       btnResume.classList.remove('hidden');
@@ -1343,7 +1566,7 @@ function renderQuiz(){
   order.forEach((qi, pos)=>{
     const q = ALL_QUESTIONS[qi];
     const el = document.createElement('div');
-    el.className = 'q' + (state.answers[pos]!==null ? ' answered':'');
+    el.className = 'q' + (state.answers[pos]!=null ? ' answered':'');
     let optsHtml = '';
     if(q.opts && q.opts.length){
       const keys = ['A','B','C','D','E','F'];
@@ -1352,7 +1575,8 @@ function renderQuiz(){
         return '<div class="opt'+sel+'" data-q="'+pos+'" data-a="'+i+'"><span class="key">'+keys[i]+'</span><span>'+wrapMath(toMath(o))+'</span></div>';
       }).join('') + '</div>';
     }else{
-      const val = state.answers[pos]!==null ? state.answers[pos] : '';
+      const rawVal = state.answers[pos];
+      const val = (rawVal == null) ? '' : String(rawVal);
       optsHtml = '<input class="input-opt" type="text" data-q="'+pos+'" placeholder="请输入答案" value="'+val.replace(/"/g,'&quot;')+'">';
     }
     el.innerHTML = '<div class="qnum">第 '+(pos+1)+' 题</div><div class="qtext">'+wrapMath(toMath(q.q))+'</div>'+optsHtml;
@@ -1367,7 +1591,7 @@ function renderQuiz(){
       // 重复点击已选中选项 => 取消选择
       if(opt.classList.contains('sel')){
         opt.classList.remove('sel');
-        delete state.answers[pos];
+        state.answers[pos] = null;
         opt.closest('.q').classList.remove('answered');
         renderProgress();
         saveState();
@@ -1401,7 +1625,7 @@ function renderQuiz(){
 }
 
 function renderProgress(){
-  const done = state.answers.filter(a=>a!==null).length;
+  const done = state.answers.filter(a=>a!=null).length;
   document.getElementById('answeredInfo').textContent = '已答 '+done+' / '+TOTAL;
   document.getElementById('pctInfo').textContent = Math.round(done/TOTAL*100)+'%';
   document.getElementById('barFill').style.width = (done/TOTAL*100)+'%';
@@ -1410,14 +1634,16 @@ function renderProgress(){
 /* ============ 判分 ============ */
 function grade(){
   const results = [];
-  order.forEach((qi, pos)=>{
+  // 以 state.order 为准：直接进「查看上次结果」时模块级 order 可能尚未初始化
+  const seq = (state && Array.isArray(state.order)) ? state.order : (order || []);
+  seq.forEach((qi, pos)=>{
     const q = ALL_QUESTIONS[qi];
     const userAns = state.answers[pos];
     let correct = false;
     if(q.opts && q.opts.length){
       correct = (userAns === q.ans);
     }else{
-      const u = (userAns===null? '' : String(userAns).trim());
+      const u = (userAns==null || userAns==='' ? '' : String(userAns).trim());
       const c = String(q.ans).trim();
       correct = (u === c);
     }
@@ -1427,19 +1653,25 @@ function grade(){
 }
 
 function renderResult(){
+  if(!state){ renderStart(); return; }
   const results = grade();
   const total = results.length;
   const correct = results.filter(r=>r.correct).length;
   const wrong = total - correct;
   const pct = Math.round(correct/total*100);
-  // 知识点统计
+  // 知识点统计（用「章节+知识点」作唯一键，避免不同章节同名知识点被合并）
+  const kKey = o => o.chapter + '||' + o.point;
   const kMap = {};
   KNOWLEDGE_STATS.forEach(k=>{
-    kMap[k.point] = { ...k, right:0, total:0 };
+    kMap[kKey(k)] = { ...k, right:0, total:0 };
   });
   results.forEach(r=>{
-    kMap[r.q.point].total++;
-    if(r.correct) kMap[r.q.point].right++;
+    const key = kKey(r.q);
+    if(!kMap[key]){
+      kMap[key] = { chapter:r.q.chapter, point:r.q.point, tip:r.q.tip, right:0, total:0 };
+    }
+    kMap[key].total++;
+    if(r.correct) kMap[key].right++;
   });
   const kList = Object.values(kMap).map(k=>({
     ...k, rate: k.total ? k.right/k.total : 0,
@@ -1496,10 +1728,10 @@ function renderResult(){
     const keys = ['A','B','C','D','E','F'];
     let yourStr, correctStr;
     if(r.q.opts && r.q.opts.length){
-      yourStr = r.userAns===null ? '未作答' : keys[r.userAns];
+      yourStr = r.userAns==null ? '未作答' : keys[r.userAns];
       correctStr = keys[r.q.ans];
     }else{
-      yourStr = r.userAns===null ? '未作答' : ('“'+r.userAns+'”');
+      yourStr = r.userAns==null ? '未作答' : ('“'+r.userAns+'”');
       correctStr = '“'+r.q.ans+'”';
     }
     const mark = r.correct ? '<span class="right">✓ 正确</span>' : '<span class="wrong">✗ 错误</span>';
@@ -1567,10 +1799,10 @@ function buildAiPrompt(){
   wrongList.forEach((x,i)=>{
     let correctStr, yourStr;
     if(x.q.opts && x.q.opts.length){
-      yourStr = x.userAns===null?'未作答':keys[x.userAns];
+      yourStr = x.userAns==null?'未作答':keys[x.userAns];
       correctStr = keys[x.q.ans];
     }else{
-      yourStr = x.userAns===null?'未作答':('“'+x.userAns+'”');
+      yourStr = x.userAns==null?'未作答':('“'+x.userAns+'”');
       correctStr = '“'+x.q.ans+'”';
     }
     lines.push((i+1)+'. 题干：'+x.q.q+'；正确答案：'+correctStr+'；学生答案：'+yourStr+'；所属知识点：'+x.q.point);
@@ -1636,6 +1868,8 @@ function renderAiReport(md){
   document.getElementById('aiLoading').classList.add('hidden');
   box.innerHTML = '<h2 style="font-size:15px;margin-bottom:10px;color:var(--accent2)">📋 AI 分析报告</h2><div class="ai-report">'+mdToHtml(md)+'</div>';
   box.scrollIntoView({ behavior:'smooth', block:'start' });
+  // AI 报告里若含 LaTeX 公式，也交给 MathJax 排版
+  if(window.MathJax && MathJax.typesetPromise){ MathJax.typesetPromise([box]).catch(()=>{}); }
 }
 
 /* 简易 Markdown → HTML（标题/列表/加粗/分段） */
@@ -1685,7 +1919,8 @@ document.getElementById('btnStart').addEventListener('click', ()=>{
 });
 document.getElementById('btnResume').addEventListener('click', ()=>{
   state = loadState();
-  if(state && state.submitted){
+  if(!state){ renderStart(); return; }
+  if(state.submitted){
     renderResult();
   }else{
     renderQuiz();
@@ -1707,7 +1942,8 @@ document.getElementById('btnSave').addEventListener('click', ()=>{
   setTimeout(()=>{ btn.textContent = old; }, 1200);
 });
 document.getElementById('btnSubmit').addEventListener('click', ()=>{
-  const done = state.answers.filter(a=>a!==null).length;
+  if(!state){ alert('请先开始测评'); renderStart(); return; }
+  const done = state.answers.filter(a=>a!=null).length;
   if(done < TOTAL){
     if(!confirm('还有 '+(TOTAL-done)+' 题未作答，未作答的题将按“未掌握”计入。确定交卷吗？')) return;
   }
@@ -1742,8 +1978,8 @@ document.getElementById('btnAiGen').addEventListener('click', generateAiReport);
     if(win.style.left || win.style.top) return; // 已手动拖动过则保留
     const W = window.innerWidth, H = window.innerHeight;
     const w = win.offsetWidth || 460, h = win.offsetHeight || 380;
-    win.style.left = (W - w - 24) + 'px';
-    win.style.top = (H - h - 100) + 'px';
+    win.style.left = Math.max(8, W - w - 24) + 'px';
+    win.style.top = Math.max(8, H - h - 100) + 'px';
   }
 
   // 初始化画布尺寸（跟随容器，处理 DPR 高清）
@@ -1828,22 +2064,42 @@ document.getElementById('btnAiGen').addEventListener('click', generateAiReport);
   document.getElementById('scrClose').addEventListener('click', close);
   document.getElementById('scrMin').addEventListener('click', minimize);
 
-  // 拖动浮窗（拖标题栏）
+  // 拖动浮窗（拖标题栏）—— 同时支持鼠标与手指触摸（平板）
   let drag = false, dx = 0, dy = 0;
-  head.addEventListener('mousedown', (e)=>{
-    if(e.target.closest('.scratch-tool') || e.target.closest('.scratch-close') || e.target.closest('.scratch-min') || e.target.closest('.scratch-swatch') || e.target.closest('.scratch-size')) return;
+  function isControl(target){
+    return !!(target && (target.closest('.scratch-tool') || target.closest('.scratch-close') ||
+      target.closest('.scratch-min') || target.closest('.scratch-swatch') || target.closest('.scratch-size')));
+  }
+  function dragStart(cx, cy, target){
+    if(isControl(target)) return false;
     drag = true;
     const rect = win.getBoundingClientRect();
-    dx = e.clientX - rect.left;
-    dy = e.clientY - rect.top;
-    e.preventDefault();
-  });
-  window.addEventListener('mousemove', (e)=>{
+    dx = cx - rect.left;
+    dy = cy - rect.top;
+    return true;
+  }
+  function dragMove(cx, cy){
     if(!drag) return;
-    win.style.left = (e.clientX - dx) + 'px';
-    win.style.top = (e.clientY - dy) + 'px';
-  });
+    const w = win.offsetWidth || 460, h = win.offsetHeight || 380;
+    let l = Math.max(0, Math.min(cx - dx, window.innerWidth - w));
+    let t = Math.max(0, Math.min(cy - dy, window.innerHeight - h));
+    win.style.left = l + 'px';
+    win.style.top = t + 'px';
+  }
+  head.addEventListener('mousedown', (e)=>{ if(dragStart(e.clientX, e.clientY, e.target)) e.preventDefault(); });
+  window.addEventListener('mousemove', (e)=>dragMove(e.clientX, e.clientY));
   window.addEventListener('mouseup', ()=>{ drag = false; });
+  head.addEventListener('touchstart', (e)=>{
+    const t0 = e.touches && e.touches[0];
+    if(t0 && dragStart(t0.clientX, t0.clientY, e.target)) e.preventDefault();
+  }, {passive:false});
+  window.addEventListener('touchmove', (e)=>{
+    if(!drag) return;
+    const t0 = e.touches && e.touches[0];
+    if(t0){ dragMove(t0.clientX, t0.clientY); e.preventDefault(); }
+  }, {passive:false});
+  window.addEventListener('touchend', ()=>{ drag = false; });
+  window.addEventListener('touchcancel', ()=>{ drag = false; });
 
   // 工具切换
   const penBtn = document.getElementById('scrPen');
