@@ -2506,9 +2506,12 @@ function fixedPick(setId){
   const idx = SET_IDS.indexOf(setId);
   const base = (idx < 0 ? 0 : idx) * QUESTIONS_PER_POINT;
   return POINTS.map(p => {
+    const n = p.questions.length;
     const arr = [];
     for(let k = 0; k < QUESTIONS_PER_POINT; k++){
-      arr.push(Math.min(base + k, p.questions.length - 1));
+      // 题号不足时取模回绕（如某点仅 4 题，C 卷取第 4 题回绕到第 0 题），
+      // 保证同一卷内两个槽位永远不同、不同卷之间尽量零重叠，避免旧写法 Math.min 导致的重复抽题
+      arr.push((base + k) % Math.max(1, n));
     }
     return arr;
   });
@@ -2731,12 +2734,13 @@ function renderStart(){
   note.textContent = '';
   if(saved){
     const done = (saved.answers||[]).filter(a=>a!=null).length;
+    const savedLen = Array.isArray(saved.order) ? saved.order.length : PAPER_SIZE;
     if(saved.submitted){
       btnResume.textContent = '查看上次结果（'+(saved.label||'')+'）';
       btnResume.classList.remove('hidden');
-      note.textContent = '上次已完成测评（'+done+'/'+paperLen()+' 已作答）。';
+      note.textContent = '上次已完成测评（'+done+'/'+savedLen+' 已作答）。';
     }else{
-      btnResume.textContent = '继续上次进度（'+(saved.label||'')+' 已答 '+done+'/'+paperLen()+'）';
+      btnResume.textContent = '继续上次进度（'+(saved.label||'')+' 已答 '+done+'/'+savedLen+'）';
       btnResume.classList.remove('hidden');
       note.textContent = '检测到未完成的进度，可继续作答。';
     }
@@ -2969,26 +2973,34 @@ function renderResult(){
     elapsed: elapsed, points: pointsSnap, qv: QUESTIONS_PER_POINT };
 
   // 历史对比：先把「本次」从历史里摘出来，用剩余记录算上次；再把本次合并写回
-  const hist = loadHistory().filter(x => x.id !== state.histId);
+  // isNewSubmission：区分「真正交卷」与「查看上次结果」，避免重复查看时反复重写历史、打乱顺序
+  const isNewSubmission = !state.submitted;
+  const allHist = loadHistory();
+  const hist = allHist.filter(x => x.id !== state.histId);
   const prev = hist.length ? hist[hist.length-1] : null;
   const prevBest = hist.length ? Math.max.apply(null, hist.map(x=>x.pct)) : null;
   // 旧版卷面（每个知识点 1 题）与新卷面（2 题）不可直接比分数，只当基线
   const cmp = (prev && prev.qv === QUESTIONS_PER_POINT) ? buildCompare(cur, prev) : null;
   const legacyPrev = (!cmp && prev) ? prev : null;
 
-  if(!state.histId){
-    state.histId = 'h' + Date.now() + Math.random().toString(36).slice(2,6);
-  }
-  cur.id = state.histId;
-  const histAll = hist.concat([cur]);
-  saveHistory(histAll);
+  let histAll = allHist;
+  if(isNewSubmission){
+    if(!state.histId){
+      state.histId = 'h' + Date.now() + Math.random().toString(36).slice(2,6);
+    }
+    cur.id = state.histId;
+    histAll = hist.concat([cur]);
+    saveHistory(histAll);
 
-  // 记录本次卷面用过的题号，供下次随机卷避重
-  try{
-    const last = [];
-    state.pick.forEach((arr, pi)=>{ last[pi] = arr.slice(); });
-    localStorage.setItem(LASTPICK_KEY, JSON.stringify(last));
-  }catch(e){}
+    // 记录本次卷面用过的题号，供下次随机卷避重
+    try{
+      const last = [];
+      state.pick.forEach((arr, pi)=>{ last[pi] = arr.slice(); });
+      localStorage.setItem(LASTPICK_KEY, JSON.stringify(last));
+    }catch(e){}
+  }else{
+    cur.id = state.histId;
+  }
 
   let enc;
   if(!cmp && legacyPrev){
