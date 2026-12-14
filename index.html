@@ -1079,7 +1079,7 @@ const DATA = [
        explain:"i×j=k=(0,0,1)。"},
       {q:"两个垂直向量 a、b 的叉乘 a×b 的模等于（　）", opts:["|a||b|","0","|a|+|b|","|a||b|/2"], ans:0,
        explain:"|a×b|=|a||b|sinθ，垂直时 θ=90°，sinθ=1，故=|a||b|。"},
-      {q:"向量 a=(2,0,0) 与 b=(0,3,0) 的叉乘 a×b =（　）", opts:["(0,0,6)","(0,0,5)","(6,0,0)","(0,6,0)"], ans:0,
+      {q:"向量 a=(0,0,1) 与 b=(1,0,0) 的叉乘 a×b =（　）", opts:["(0,1,0)","(1,0,0)","(0,0,1)","(0,0,0)"], ans:0,
        explain:"两向量都在坐标轴上、互相垂直，故 a×b 的模为 2×3=6，方向垂直于 xOy 平面指向 z 轴正向，即 (0,0,6)。"}
     ]},
   { id:"v7", name:"向量的关系", tip:"平行：叉乘为0或坐标成比例；垂直：点乘为0；夹角 cosθ=a·b/(|a||b|)",
@@ -1441,8 +1441,8 @@ const DATA_EXTRA = {
       explain:"同除 x²：(4+1/x)/(8-3/x²) → 4/8 = 1/2。" }
   ],
   l10: [
-    { q:"lim(x→3) (x²-9)/(x-3) =（　）", opts:["6","3","0","9"], ans:0,
-      explain:"因式分解 x²-9=(x-3)(x+3)，约去零因子后为 x+3，代入 x=3 得 6。" },
+    { q:"lim(x→0) (√(1+x)-√(1-x))/x =（　）", opts:["1","0","2","1/2"], ans:0,
+      explain:"分子有理化：分子分母同乘 √(1+x)+√(1-x)，得 2x/[x(√(1+x)+√(1-x))]=2/2=1。" },
     { q:"lim(x→0) (√(4+x)-2)/x =（　）", opts:["1/4","1/2","4","0"], ans:0,
       explain:"分子有理化：原式 = (4+x-4)/[x(√(4+x)+2)] = 1/(√(4+x)+2) → 1/4。" },
     { q:"lim(x→1) (x³-1)/(x-1) =（　）", opts:["3","1","2","0"], ans:0,
@@ -1809,16 +1809,16 @@ const DATA_EXTRA = {
       explain:"cos γ=z/|a|=-1，方向角取 [0,π]，故 γ=π。" }
   ],
   v5: [
-    { q:"向量 a=(1,2) 与 b=(3,-1) 的点乘 a·b =（　）", opts:["1","5","-1","7"], ans:0,
-      explain:"a·b=1×3+2×(-1)=1。" },
+    { q:"若非零向量 a、b 满足 a·b=|a||b|，则 a 与 b（　）", opts:["同向","反向","垂直","无法确定"], ans:0,
+      explain:"a·b=|a||b|cosθ，它等于 |a||b| 说明 cosθ=1，即 θ=0，两向量同向。" },
     { q:"向量 a=(2,-1,3) 与 b=(1,0,2) 的点乘 a·b =（　）", opts:["8","2","6","0"], ans:0,
       explain:"a·b=2×1+(-1)×0+3×2=8。" },
     { q:"对任意向量 a，a·a =（　）", opts:["|a|²","|a|","0","2|a|"], ans:0,
       explain:"a·a=|a|²cos0=|a|²，这是用点乘求模长的常用办法。" }
   ],
   v6: [
-    { q:"向量 a=(1,2,3) 与 b=(0,1,0) 的叉乘 a×b =（　）", opts:["(-3,0,1)","(3,0,1)","(-3,0,-1)","(0,0,0)"], ans:0,
-      explain:"按行列式展开：a×b=(2×0-3×1, 3×0-1×0, 1×1-2×0)=(-3,0,1)。" },
+    { q:"向量 i×j =（　）", opts:["k","i","j","0"], ans:0,
+      explain:"i、j、k 分别是 x、y、z 轴正方向的单位向量，按右手系 i×j=k。" },
     { q:"同时垂直于非零向量 a、b 的向量是（　）", opts:["a×b","a·b","a+b","a-b"], ans:0,
       explain:"叉乘的定义就是：a×b 与 a、b 都垂直。" },
     { q:"向量 a=(1,1,0) 与 b=(0,1,1) 的叉乘 a×b =（　）", opts:["(1,-1,1)","(1,1,1)","(-1,1,1)","(0,0,0)"], ans:0,
@@ -2053,8 +2053,14 @@ DATA.forEach((ch, ci) => {
   });
 });
 
-/* 每套卷：每个小知识点抽 2 题（2 个样本）→ 89 × 2 = 178 题。
-   A/B/C 三套分别取各点第 1-2、3-4、5-6 题，三套之间零重叠。 */
+/* ============ 组卷配对表 ============ */
+/* 每个知识点的 6 道题分成 3 组（A/B/C 各取一组，组间零重叠），
+   "ab|cd|ef" 表示三组各取哪两个题号。分组不是简单的 01/23/45，
+   而是按题目文字相似度离线算过：把最容易「撞脸」的两道题拆到不同套卷里，
+   保证同一套卷内同一知识点的两道题不是同一道题的翻版。 */
+const PICK_PLAN = '25|34|01,01|34|25,35|04|12,12|34|05,35|01|24,14|02|35,12|04|35,15|04|23,01|35|24,12|45|03,05|14|23,45|01|23,23|45|01,12|45|03,23|45|01,14|02|35,25|01|34,03|25|14,02|15|34,25|34|01,23|01|45,01|45|23,14|25|03,13|25|04,34|02|15,45|12|03,23|05|14,35|02|14,02|14|35,34|01|25,12|34|05,13|02|45,13|25|04,01|45|23,13|25|04,24|01|35,04|35|12,05|34|12,12|04|35,13|45|02,01|24|35,12|04|35,14|25|03,12|35|04,25|04|13,01|34|25,03|25|14,35|02|14,45|02|13,02|34|15,01|34|25,34|12|05,13|45|02,01|34|25,35|01|24,24|01|35,01|34|25,12|05|34,03|45|12,02|15|34,45|12|03,14|23|05,01|23|45,45|01|23,45|12|03,45|13|02,13|45|02,45|23|01,13|02|45,01|34|25,01|45|23,01|35|24,24|01|35,23|05|14,15|34|02,34|15|02,14|25|03,04|23|15,01|24|35,03|12|45,13|45|02,02|34|15,34|01|25,04|35|12,25|04|13,05|23|14,03|15|24,05|24|13,02|34|15'.split(',').map(s => s.split('|').map(pr => [+pr[0], +pr[1]]));
+
+/* 每套卷：每个小知识点抽 2 题（2 个样本）→ 89 × 2 = 178 题。 */
 const QUESTIONS_PER_POINT = 2;
 const PAPER_SIZE = POINTS.length * QUESTIONS_PER_POINT;
 const BANK_SIZE = ALL_QUESTIONS.length;
@@ -2313,6 +2319,16 @@ function toMath(s){
   t = t.replace(/∂\s*\^\{([^{}]*)\}/g, '\\partial^{$1}');
   t = t.replace(/∂/g, '\\partial ');
 
+  // 7.5) 混合偏导 ∂²z/∂x∂y：分母有多个 ∂，分式引擎只会取到第一个 ∂x，
+  //      导致 ∂y 掉到分式外面（显示成 (∂²z/∂x)∂y），这里整段先转成不可拆的 LaTeX
+  const pfrac = [];
+  t = t.replace(/\\partial(\^\{[^{}]*\})?\s*([A-Za-z])\s*\/\s*(\\partial\s*[A-Za-z](?:\s*\\partial\s*[A-Za-z])+)/g,
+    (m, sup, fn, den) => {
+      const d = den.replace(/\\partial\s*/g, '\\partial ').trim();
+      pfrac.push('\\frac{\\partial' + (sup || '') + ' ' + fn + '}{' + d + '}');
+      return '\u0005' + (pfrac.length - 1) + '\u0006';
+    });
+
   // 7.9) 二阶导数 d²y/dx² → \frac{d^{2}y}{dx^{2}}
   t = t.replace(/d\^\{([^{}]*)\}\s*([A-Za-z])\s*\/\s*d\s*([A-Za-z])\s*\^\s*\{([^{}]*)\}/g, '\\frac{d^{$1}$2}{d$3^{$4}}');
 
@@ -2375,6 +2391,7 @@ function toMath(s){
   t = t.replace(/∪/g, '\\cup ');
 
   // 17) 还原占位
+  t = t.replace(/\u0005(\d+)\u0006/g, (m, i) => pfrac[+i]);
   t = t.replace(/\u0003(\d+)\u0004/g, (m, i) => dfrac[+i]);
   t = t.replace(/\u0001(\d+)\u0002/g, (m, i) => ph[+i]);
 
@@ -2487,33 +2504,54 @@ function shuffle(arr){
   return a;
 }
 
-/* 随机卷：每个知识点抽 2 题，优先避开该点上一次用过的题号 */
+/* 取某个知识点的 3 组配对（兜底：按 01/23/45 切） */
+function plansOf(i, n){
+  const raw = PICK_PLAN[i];
+  if(Array.isArray(raw) && raw.length){
+    const ok = raw.filter(pr => pr.length >= QUESTIONS_PER_POINT && pr.every(q => q >= 0 && q < n) && new Set(pr).size === pr.length);
+    if(ok.length === raw.length) return ok;
+  }
+  const fb = [];
+  for(let k = 0; k + 1 < n; k += 2) fb.push([k, k + 1]);
+  return fb.length ? fb : [[0, 0]];
+}
+
+/* 随机卷：每个知识点整组抽 1 组（2 题），且优先避开上一套用过的题号 */
 function randomPick(){
   let last = [];
   try{ last = JSON.parse(localStorage.getItem(LASTPICK_KEY) || '[]') || []; }catch(e){ last = []; }
   return POINTS.map((p, i)=>{
-    const n = p.questions.length;
+    const plans = plansOf(i, p.questions.length);
     const used = Array.isArray(last[i]) ? last[i] : [];
-    let pool = [];
-    for(let k = 0; k < n; k++){ if(used.indexOf(k) < 0) pool.push(k); }
-    if(pool.length < QUESTIONS_PER_POINT) pool = Array.from({length:n}, (_,k)=>k);
-    return shuffle(pool).slice(0, Math.min(QUESTIONS_PER_POINT, n)).sort((a,b)=>a-b);
+    const fresh = plans.filter(pr => pr.every(q => used.indexOf(q) < 0));
+    const pool = fresh.length ? fresh : plans;
+    const pr = pool[Math.floor(Math.random() * pool.length)];
+    return pr.slice(0, QUESTIONS_PER_POINT).sort((a,b)=>a-b);
   });
 }
 
-/* 固定卷：A/B/C 各取每点的第 1-2 / 3-4 / 5-6 题，三套之间零重叠 */
+/* 固定卷：A/B/C 各取该点配对表中的第 1/2/3 组，三套之间零重叠 */
 function fixedPick(setId){
-  const idx = SET_IDS.indexOf(setId);
-  const base = (idx < 0 ? 0 : idx) * QUESTIONS_PER_POINT;
-  return POINTS.map(p => {
+  const idx = Math.max(0, SET_IDS.indexOf(setId));
+  return POINTS.map((p, i) => {
     const n = p.questions.length;
-    const arr = [];
-    for(let k = 0; k < QUESTIONS_PER_POINT; k++){
-      // 题号不足时取模回绕（如某点仅 4 题，C 卷取第 4 题回绕到第 0 题），
-      // 保证同一卷内两个槽位永远不同、不同卷之间尽量零重叠，避免旧写法 Math.min 导致的重复抽题
-      arr.push((base + k) % Math.max(1, n));
+    const plans = plansOf(i, n);
+    let pr = plans[idx];
+    if(!pr){
+      // 题数不足 3 组时按题号回绕补一组，保证同卷内两题不同、跨卷尽量不重叠
+      const base = idx * QUESTIONS_PER_POINT;
+      pr = [];
+      for(let k = 0; k < QUESTIONS_PER_POINT; k++) pr.push((base + k) % Math.max(1, n));
     }
-    return arr;
+    // 兜底：万一仍撞题，顺延补一道本点没用过的题
+    const out = [];
+    for(let k = 0; k < pr.length && out.length < QUESTIONS_PER_POINT; k++){
+      if(out.indexOf(pr[k]) < 0) out.push(pr[k]);
+    }
+    for(let k = 0; k < n && out.length < QUESTIONS_PER_POINT; k++){
+      if(out.indexOf(k) < 0) out.push(k);
+    }
+    return out.sort((a,b)=>a-b);
   });
 }
 
@@ -3396,6 +3434,13 @@ function startNewPaper(){
   const sel = document.getElementById('paperMode');
   let mode = sel ? sel.value : 'R';
   if(mode !== 'R' && SET_IDS.indexOf(mode) < 0) mode = 'R';
+  // 固定卷每次都取同一组题：已经刷过就提醒一下，避免「怎么又是这些题」
+  if(mode !== 'R'){
+    const done = loadHistory().filter(h => h.setId === mode).length;
+    if(done && !confirm((SET_NAME[mode] || mode) + ' 你之前已经做过 ' + done + ' 次，题目是完全相同的一组。\n\n建议改成「随机抽一套」，系统会自动避开你上一套做过的题。\n\n仍然要做 ' + (SET_NAME[mode] || mode) + ' 吗？')){
+      return;
+    }
+  }
   clearState();
   state = newPaper(mode);
   saveState();
