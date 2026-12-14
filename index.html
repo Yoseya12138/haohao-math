@@ -2854,7 +2854,7 @@ function autoWrapSegment(s){
 
 /* ============ 状态 ============ */
 /* ============ 进度 / 出卷状态 ============ */
-const STORAGE_KEY = 'zbks_math_quiz_v4';
+const STORAGE_KEY = 'zbks_math_quiz_v5';
 const HIST_KEY = 'zbks_math_history_v1';
 const LASTPICK_KEY = 'zbks_math_lastpick_v2';
 let state = null;
@@ -2931,7 +2931,7 @@ function newPaper(setId){
   const pick = (setId === 'R') ? randomPick() : fixedPick(setId);
   const order = shuffle(slotsOf(pick));
   return {
-    ver: 4,
+    ver: 5,
     setId: setId === 'R' ? 'R' : setId,
     label: setId === 'R' ? '随机卷' : (SET_NAME[setId] || 'A 卷'),
     pick: pick,
@@ -2970,7 +2970,7 @@ function loadState(){
     const raw = localStorage.getItem(STORAGE_KEY);
     if(!raw) return null;
     const st = JSON.parse(raw);
-    if(!st || typeof st !== 'object' || st.ver !== 4) return null;
+    if(!st || typeof st !== 'object' || st.ver !== 5) return null;
     // pick 规范化：每个知识点 2 个合法、互不相同的题号
     if(!Array.isArray(st.pick) || st.pick.length !== POINTS.length){
       st.pick = fixedPick('A');
@@ -3277,8 +3277,10 @@ function kKeyOf(o){ return o.chapter + '||' + o.point; }
 /* ============ 与上次结果对比 ============ */
 function buildCompare(cur, prev){
   if(!prev || !prev.points) return null;
+  // 卷面题量变了（例如题库扩容 178→220 题）：知识点口径不同，只比总正确率，不比掌握个数增减
+  const sameSize = (prev.total === cur.total);
   const up = [], down = [], keep = [];
-  Object.keys(cur.points).forEach(k=>{
+  if(sameSize) Object.keys(cur.points).forEach(k=>{
     const c = cur.points[k], p = prev.points[k];
     if(!p) return;
     const cOk = c[0] >= c[1], pOk = p[0] >= p[1];
@@ -3290,8 +3292,9 @@ function buildCompare(cur, prev){
   return {
     dPct: cur.pct - prev.pct,
     dCorrect: cur.correct - prev.correct,
-    dMaster: cur.mastered - prev.mastered,
-    up: up, down: down, keep: keep, prev: prev
+    dMaster: sameSize ? (cur.mastered - prev.mastered) : null,
+    up: up, down: down, keep: keep, prev: prev,
+    sizeChanged: !sameSize
   };
 }
 
@@ -3308,9 +3311,11 @@ function buildEncouragement(cur, cmp, prevBest){
   const upTxt = cmp.up.length
     ? '上次错、这次对的知识点有 '+cmp.up.length+' 个（如「'+cmp.up.slice(0,3).join('」「')+'」）。'
     : '';
-  const downTxt = cmp.down.length
-    ? '有 '+cmp.down.length+' 个原本会的点这次答错了（如「'+cmp.down.slice(0,2).join('」「')+'」），检查一下是不是记混了或算错了。'
-    : '没有出现「原本会、这次反而错」的知识点，基本功是稳的。';
+  const downTxt = cmp.sizeChanged
+    ? '这次卷面比上次覆盖的知识点多，先把它当作新基线，从下一套开始才是同卷面的真实对比。'
+    : (cmp.down.length
+      ? '有 '+cmp.down.length+' 个原本会的点这次答错了（如「'+cmp.down.slice(0,2).join('」「')+'」），检查一下是不是记混了或算错了。'
+      : '没有出现「原本会、这次反而错」的知识点，基本功是稳的。');
 
   let out;
   if(d >= 12){
@@ -3433,8 +3438,10 @@ function renderResult(){
     summaryHtml += '<div class="delta-row">'
       + '<span class="delta '+cls+'">'+arrow+' '+(cmp.dPct>0?'+':'')+cmp.dPct+' 个百分点</span>'
       + '<span class="delta-sub">答对 '+cmp.prev.correct+' → '+correct+' 题</span>'
-      + '<span class="delta-sub">已掌握知识点 '+cmp.prev.mastered+' → '+mastered+' 个</span>'
-      + '<span class="delta-sub">提升 '+cmp.up.length+' 个 · 退步 '+cmp.down.length+' 个</span>'
+      + (cmp.sizeChanged
+        ? '<span class="delta-sub">卷面已扩充 '+cmp.prev.total+' → '+results.length+' 题，知识点个数暂不比较</span>'
+        : '<span class="delta-sub">已掌握知识点 '+cmp.prev.mastered+' → '+mastered+' 个</span>'
+          + '<span class="delta-sub">提升 '+cmp.up.length+' 个 · 退步 '+cmp.down.length+' 个</span>')
       + '</div>';
     if(cmp.up.length){
       summaryHtml += '<div class="enc-list ok">✔ 本轮新掌握：'+cmp.up.slice(0,8).join('、')+(cmp.up.length>8?' 等 '+cmp.up.length+' 个':'')+'</div>';
@@ -4119,6 +4126,7 @@ const PW_SESSION_KEY = 'zbks_math_unlocked_v2';
 // 旧版（190 题全量卷）进度与新结构无法映射，清掉避免残留学生误会
 try{ localStorage.removeItem('zbks_math_quiz_v2'); }catch(e){}
 try{ localStorage.removeItem('zbks_math_quiz_v3'); }catch(e){}
+try{ localStorage.removeItem('zbks_math_quiz_v4'); }catch(e){}
 try{ localStorage.removeItem('zbks_math_lastpick_v1'); }catch(e){}
 renderStart();
 </script>
