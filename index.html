@@ -487,11 +487,15 @@ td .tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px
         <h3 class="sm-title">🎯 薄弱点专项闯关练习</h3>
         <p class="muted sm-desc">根据本次测评中未完全掌握的知识点，生成一份「由易到难、先引导后巩固」的闯关式专项卷：所有薄弱点集中在同一套卷里，按关卡逐题作答，不会可看提示再试，保存在本机可反复练习。</p>
         <div class="sm-row" style="margin-bottom:4px">
-          <label class="muted" style="font-size:12.5px;align-self:center;margin-right:8px">每个薄弱知识点出题数</label>
-          <select id="spPerPoint" class="input-opt" style="width:auto;flex:none;margin:0 8px 8px 0">
-            <option value="2">2 题 · 较快</option>
-            <option value="3" selected>3 题 · 标准（推荐）</option>
-            <option value="4">4 题 · 更多练习</option>
+          <label class="muted" style="font-size:12.5px;align-self:center;margin-right:8px">难度关卡</label>
+          <select id="spLevels" class="input-opt" style="width:auto;flex:none;margin:0 12px 8px 0">
+            <option value="2">2 关 · 较快</option>
+            <option value="3" selected>3 关 · 循序渐进（推荐）</option>
+          </select>
+          <label class="muted" style="font-size:12.5px;align-self:center;margin-right:8px">每个知识点每关题数</label>
+          <select id="spSamples" class="input-opt" style="width:auto;flex:none;margin:0 8px 8px 0">
+            <option value="2" selected>2 道 · 标准（推荐）</option>
+            <option value="3">3 道 · 更多练习</option>
           </select>
         </div>
         <div class="sm-row">
@@ -4430,14 +4434,23 @@ function spLoadCfg(){
 function spSaveCfg(o){
   try{ localStorage.setItem(SP_CFG_KEY, JSON.stringify(o)); }catch(e){}
 }
-/* 每个薄弱知识点出几道题（闯关关数 = 题量），默认 3，用户可在结果页自选 2/3/4 */
-function spChosenPerPoint(){
+/* 难度阶梯（关卡数）与每知识点每关题数：默认 3 关 × 每关 2 题 */
+function spChosenLevels(){
   let v = 3;
-  const sel = document.getElementById('spPerPoint');
+  const sel = document.getElementById('spLevels');
   if(sel && sel.value){ v = parseInt(sel.value, 10); }
-  else if(spLoadCfg().perPoint){ v = spLoadCfg().perPoint; }
-  if(isNaN(v) || v < 1) v = 3;
-  if(v > 4) v = 4;
+  else if(spLoadCfg().levels){ v = spLoadCfg().levels; }
+  if(isNaN(v) || v < 2) v = 3;
+  if(v > 3) v = 3;
+  return v;
+}
+function spChosenSamples(){
+  let v = 2;
+  const sel = document.getElementById('spSamples');
+  if(sel && sel.value){ v = parseInt(sel.value, 10); }
+  else if(spLoadCfg().samples){ v = spLoadCfg().samples; }
+  if(isNaN(v) || v < 1) v = 2;
+  if(v > 3) v = 3;
   return v;
 }
 
@@ -4558,7 +4571,7 @@ function renderSpecialHomeCard(){
     '<div class="sp-home-head">' +
       '<div>' +
         '<h2 style="font-size:16px;margin-bottom:4px">🎯 薄弱点专项闯关（已保存在本机）</h2>' +
-        '<div class="muted" style="font-size:12.5px">' + p.points.length + ' 个薄弱知识点 · ' + p.levels.length + ' 关 · ' + total + ' 题 · ' + srcTxt + '</div>' +
+        '<div class="muted" style="font-size:12.5px">' + p.points.length + ' 个薄弱知识点 · ' + p.levels.length + ' 关' + (p.samples ? ' × 每关每点 ' + p.samples + ' 题' : '') + ' · 共 ' + total + ' 题 · ' + srcTxt + '</div>' +
       '</div>' +
       '<span class="sp-badge">' + (g.finished ? '已完成' : (doing ? '进行中' : '新卷')) + '</span>' +
     '</div>' +
@@ -4642,7 +4655,7 @@ function renderSpecialHead(){
     '<div class="sp-head-top">' +
       '<div>' +
         '<h2 style="font-size:17px">🎯 薄弱点专项闯关</h2>' +
-        '<div class="muted" style="font-size:12.5px;margin-top:4px">针对 ' + p.points.length + ' 个薄弱知识点 · ' + p.levels.length + ' 关 · 共 ' + total + ' 题 · ' + srcTxt + fromTxt + '</div>' +
+        '<div class="muted" style="font-size:12.5px;margin-top:4px">针对 ' + p.points.length + ' 个薄弱知识点 · ' + p.levels.length + ' 关' + (p.samples ? ' × 每关每点 ' + p.samples + ' 题' : '') + ' · 共 ' + total + ' 题 · ' + srcTxt + fromTxt + '</div>' +
       '</div>' +
       '<div class="sp-head-btns">' +
         '<button class="btn btn-ghost sp-btn-sm" id="spHomeBtn">回到首页</button>' +
@@ -4744,7 +4757,7 @@ function renderSpecialStage(){
 
   stage.innerHTML =
     '<div class="sp-level-head"><span class="sp-level-name">' + escHtml(lv.name || '') + '</span>' +
-      '<span class="sp-level-count">第 ' + (g.qi + 1) + ' / ' + lv.qs.length + ' 题</span></div>' +
+      '<span class="sp-level-count">第 ' + (g.qi + 1) + ' / ' + lv.qs.length + ' 题' + (p.samples && p.samples > 1 ? ' · 本关第 ' + (Math.floor(g.qi / p.samples) + 1) + ' 个知识点 · 第 ' + (g.qi % p.samples + 1) + ' 题' : '') + '</span></div>' +
     (lv.desc ? '<div class="sp-level-desc">' + escHtml(lv.desc) + '</div>' : '') +
     '<div class="sp-q-meta">薄弱知识点：' + escHtml((q.chapter || '') + ' · ' + (q.point || '')) + '</div>' +
     '<div class="sp-qtext">' + spMath(q.q) + '</div>' +
@@ -4907,11 +4920,15 @@ function renderSpecialSummary(stage){
   p.points.forEach(function(pt, pid){
     let ok = 0, hint = 0, guided = 0;
     for(let li = 0; li < p.levels.length; li++){
-      const v = g.records['L' + li + 'P' + pid];
-      if(v === 'ok') ok++; else if(v === 'hint') hint++; else if(v === 'guided') guided++;
+      (p.levels[li].qs || []).forEach(function(q){
+        if(q.pid !== pid) return;
+        const v = g.records[q.id];
+        if(v === 'ok') ok++; else if(v === 'hint') hint++; else if(v === 'guided') guided++;
+      });
     }
-    const cls = ok === p.levels.length ? 'ok' : (ok >= 1 ? 'mid' : 'weak');
-    const tag = ok === p.levels.length ? '独立过关' : (ok >= 1 ? '再巩固一下' : '重点复习');
+    const done = ok + hint + guided;
+    const cls = (done > 0 && ok === done) ? 'ok' : (ok >= 1 ? 'mid' : 'weak');
+    const tag = (done > 0 && ok === done) ? '独立过关' : (ok >= 1 ? '再巩固一下' : '重点复习');
     ptsHtml += '<div class="sp-pt ' + cls + '"><span class="sp-pt-name">' + escHtml(pt.point) + '</span>' +
       '<span class="sp-pt-tag">' + tag + '</span>' +
       '<span class="sp-pt-sub">一次对 ' + ok + ' / 提示后 ' + hint + ' / 看解析 ' + guided + '</span></div>';
@@ -4983,21 +5000,22 @@ function spBankPool(pt){
   }
   return out;
 }
+function spBankQuestion(pt, q, stage){
+  let hint;
+  if(stage === 0) hint = '先回忆这个知识点的解题思路：' + (pt.tip || '对照定义与公式，找出已知量和要求的量。');
+  else hint = '还是「' + pt.point + '」：' + (pt.tip || '把上一题的方法再用一遍，注意题目条件有没有变化。');
+  return {
+    q: q.q,
+    opts: (q.opts && q.opts.length) ? q.opts.slice() : null,
+    ans: q.ans,
+    hint: hint,
+    explain: q.explain || ''
+  };
+}
 function spBankQuestionAt(pt, stage){
   const pool = spBankPool(pt);
   const q = pool.length ? pool[stage % pool.length] : null;
-  if(q){
-    let hint;
-    if(stage === 0) hint = '先回忆这个知识点的解题思路：' + (pt.tip || '对照定义与公式，找出已知量和要求的量。');
-    else hint = '还是「' + pt.point + '」：' + (pt.tip || '把上一题的方法再用一遍，注意题目条件有没有变化。');
-    return {
-      q: q.q,
-      opts: (q.opts && q.opts.length) ? q.opts.slice() : null,
-      ans: q.ans,
-      hint: hint,
-      explain: q.explain || ''
-    };
-  }
+  if(q) return spBankQuestion(pt, q, stage);
   return {
     q: '关于「' + pt.point + '」，下列学习做法最正确的是？',
     opts: ['先弄清定义与基本公式，再做基础题巩固', '完全不用看条件，直接套结论', '只背答案不推导', '跳过基础直接做压轴题'],
@@ -5006,9 +5024,22 @@ function spBankQuestionAt(pt, stage){
     explain: pt.tip || '先掌握定义与基本公式，再循序渐进做题。'
   };
 }
+/* 从题库取一道本卷尚未用过的题（优先不重复；题库题量不够则轮换兜底） */
+function spBankDistinct(pt, stage, used){
+  const pool = spBankPool(pt);
+  if(pool.length){
+    for(let k = 0; k < pool.length; k++){
+      const q = pool[(stage + k) % pool.length];
+      if(!used.has(q.q)){ used.add(q.q); return spBankQuestion(pt, q, stage); }
+    }
+    const q = pool[stage % pool.length];
+    return spBankQuestion(pt, q, stage);
+  }
+  return spBankQuestionAt(pt, stage);
+}
 
 /* ---- AI 出题：分批调用、严格 JSON、失败/缺题用本地题库补齐 ---- */
-function spBuildChunkPrompt(chunk, perPoint, reportText){
+function spBuildChunkPrompt(chunk, levelCount, samples, reportText){
   const r = LAST_RESULT || {};
   const lines = [];
   lines.push('你在为一位准备专升本高等数学考试的学生编写「薄弱知识点专项闯关练习」。下面给出本次测评中他没有完全掌握的知识点，请为每个知识点编写循序渐进、由易到难的引导式单选题。');
@@ -5024,15 +5055,18 @@ function spBuildChunkPrompt(chunk, perPoint, reportText){
     lines.push('- pid=' + it.pid + '｜' + it.chapter + ' · ' + it.point + '（本次答对 ' + it.right + '/' + it.total + '）｜解题思路：' + (it.tip || '无'));
   });
   lines.push('');
+  lines.push('【本批参数】LEVELS=' + levelCount + '，SAMPLES=' + samples + '（每个知识点共出 ' + (levelCount * samples) + ' 道）。');
+  lines.push('');
   lines.push('【出题要求】');
-  lines.push('1. 对每个 pid 各出 ' + perPoint + ' 道题，必须按“由易到难”排列：第 1 题是入门引导题（只考最基础的定义、公式或一步计算，让学生能做对、建立信心）；后面的题逐步加深，但都不要超出专升本高数考纲，也不要过于复杂。');
-  lines.push('2. 全部出四选一单选题：opts 恰好 4 个简短选项且互不相同，ans 是正确选项的下标（0~3 的整数）。干扰项要有迷惑性但不要离谱。');
-  lines.push('3. 每题给 hint：一句引导提示，告诉学生该往哪个方向想、用哪个公式，但不要直接说出答案。');
-  lines.push('4. 每题给 explain：简明解析步骤（2~4 句），点明关键步骤和易错点。');
-  lines.push('5. 数学公式统一用 $...$ 包裹的 LaTeX（例如 $f(x)=x^2$、$\\lim_{x\\to 0}\\frac{\\sin x}{x}=1$），文字用简体中文，不要在选项里混入 Markdown 标记。');
-  lines.push('6. 只输出一个 JSON 数组，不要 Markdown 代码块围栏，不要任何多余解释。数组每个元素格式为：');
-  lines.push('{"pid": 数字, "q": "题干", "opts": ["选项A","选项B","选项C","选项D"], "ans": 0, "hint": "引导提示", "explain": "解析"}');
-  lines.push('每个 pid 恰好 ' + perPoint + ' 个元素，且按由易到难顺序排列。');
+  lines.push('1. 对每个 pid 出 LEVELS 组难度递进的题，分别对应第 1 关（入门）、第 2 关（稍微难一点点）……第 LEVELS 关（综合变式）；每组恰好 SAMPLES 道。');
+  lines.push('2. 第 1 组只考最基础的定义、公式或一步计算，让学生能做对、建立信心；后面每组比前一组稍难一点点，但都不超出专升本高数考纲，也不要过于复杂。');
+  lines.push('3. 全部出四选一单选题：opts 恰好 4 个简短选项且互不相同，ans 是正确选项的下标（0~3 的整数）。干扰项要有迷惑性但不要离谱。');
+  lines.push('4. 每题给 hint：一句引导提示，告诉学生该往哪个方向想、用哪个公式，但不要直接说出答案。');
+  lines.push('5. 每题给 explain：简明解析步骤（2~4 句），点明关键步骤和易错点。');
+  lines.push('6. 数学公式统一用 $...$ 包裹的 LaTeX（例如 $f(x)=x^2$、$\\lim_{x\\to 0}\\frac{\\sin x}{x}=1$），文字用简体中文，不要在选项里混入 Markdown 标记。');
+  lines.push('7. 只输出一个 JSON 数组，不要 Markdown 代码块围栏，不要任何多余解释。数组每个元素格式为：');
+  lines.push('{"pid": 数字, "level": 0, "q": "题干", "opts": ["选项A","选项B","选项C","选项D"], "ans": 0, "hint": "引导提示", "explain": "解析"}');
+  lines.push('level 取 0 ~ ' + (levelCount - 1) + '；每个 pid 的每个 level 恰好 ' + samples + ' 个元素。');
   return lines.join('\n');
 }
 function spParseJsonArray(text){
@@ -5071,8 +5105,8 @@ function spNormalizeAiQ(item){
     explain: String(item.explain == null ? '' : item.explain).trim()
   };
 }
-async function spRequestChunkAi(chunk, perPoint, reportText){
-  const prompt = spBuildChunkPrompt(chunk, perPoint, reportText);
+async function spRequestChunkAi(chunk, levelCount, samples, reportText){
+  const prompt = spBuildChunkPrompt(chunk, levelCount, samples, reportText);
   const content = await callAiApi([
     { role: 'system', content: '你是专升本高等数学命题老师，严格只输出合法 JSON 数组，不要 Markdown 代码块，不要额外解释。' },
     { role: 'user', content: prompt }
@@ -5080,20 +5114,26 @@ async function spRequestChunkAi(chunk, perPoint, reportText){
   const arr = spParseJsonArray(content);
   if(!arr) throw new Error('AI 返回格式无法解析');
   const out = {};
-  chunk.forEach(function(it){ out[it.pid] = []; });
+  chunk.forEach(function(it){
+    out[it.pid] = [];
+    for(let li = 0; li < levelCount; li++) out[it.pid].push([]);
+  });
   arr.forEach(function(item){
     if(!item || typeof item !== 'object') return;
     const pid = (typeof item.pid === 'number') ? item.pid : parseInt(item.pid, 10);
     if(!(pid in out)) return;
-    if(out[pid].length >= perPoint) return;
+    let lv = (item.level == null) ? 0 : parseInt(item.level, 10);
+    if(isNaN(lv) || lv < 0 || lv >= levelCount) return;
+    if(out[pid][lv].length >= samples) return;
     const nq = spNormalizeAiQ(item);
     if(!nq) return;
-    // 同一知识点内不要出现完全一样的题干
-    if(out[pid].some(function(x){ return x.q === nq.q; })) return;
-    out[pid].push(nq);
+    if(out[pid][lv].some(function(x){ return x.q === nq.q; })) return;
+    out[pid][lv].push(nq);
   });
   let any = 0;
-  Object.keys(out).forEach(function(k){ if(out[k].length) any++; });
+  Object.keys(out).forEach(function(k){
+    for(let li = 0; li < levelCount; li++){ if(out[k][li].length) any++; }
+  });
   if(!any) throw new Error('AI 返回的题目为空');
   return out;
 }
@@ -5133,14 +5173,20 @@ async function makeSpecialPaperAI(){
   if(bar) bar.style.width = '4%';
   if(status) status.textContent = '正在准备出题…';
 
-  const perPoint = spChosenPerPoint();
-  spSaveCfg({ perPoint: perPoint });
-  const meta = spLevelMeta(perPoint);
-  const CHUNK = perPoint >= 4 ? 5 : 6;
+  const levelCount = spChosenLevels();
+  const samples = spChosenSamples();
+  spSaveCfg({ levels: levelCount, samples: samples });
+  const meta = spLevelMeta(levelCount);
+  const CHUNK = (levelCount * samples) >= 6 ? 2 : 3;
   const totalChunks = Math.ceil(pts.length / CHUNK);
   const reportText = (AI_REPORT_MD || '').slice(0, 2200);
   const collected = {};
-  pts.forEach(function(_, i){ collected[i] = []; });
+  const used = {};
+  pts.forEach(function(_, i){
+    collected[i] = [];
+    for(let li = 0; li < levelCount; li++) collected[i].push([]);
+    used[i] = new Set();
+  });
   let aiPts = 0, fallbackPts = 0, partialPts = 0;
   try{
     for(let start = 0; start < pts.length; start += CHUNK){
@@ -5152,20 +5198,28 @@ async function makeSpecialPaperAI(){
       if(status) status.textContent = 'AI 正在为第 ' + (start + 1) + '–' + Math.min(pts.length, start + CHUNK) + ' 个薄弱知识点出题（第 ' + chunkNo + ' / ' + totalChunks + ' 批）…';
       let got = null;
       for(let attempt = 0; attempt < 2 && !got; attempt++){
-        try{ got = await spRequestChunkAi(chunk, perPoint, reportText); }
+        try{ got = await spRequestChunkAi(chunk, levelCount, samples, reportText); }
         catch(e){ got = null; }
       }
       chunk.forEach(function(it){
-        const arr = got ? (got[it.pid] || []) : [];
-        if(arr.length === 0){
-          fallbackPts++;
-          collected[it.pid] = [];
-          for(let li = 0; li < perPoint; li++) collected[it.pid].push(spBankQuestionAt(it, li));
-        }else{
-          if(arr.length < perPoint) partialPts++;
+        let aiGot = 0;
+        for(let li = 0; li < levelCount; li++){
+          const arr = got ? (got[it.pid][li] || []) : [];
+          for(let s = 0; s < samples && s < arr.length; s++){
+            collected[it.pid][li].push(arr[s]);
+            aiGot++;
+          }
+        }
+        if(aiGot === 0){ fallbackPts++; }
+        else{
           aiPts++;
-          for(let li = arr.length; li < perPoint; li++) arr.push(spBankQuestionAt(it, li));
-          collected[it.pid] = arr.slice(0, perPoint);
+          if(aiGot < levelCount * samples) partialPts++;
+        }
+        // 缺题/失败：用本地题库按关卡补足，尽量不重复
+        for(let li = 0; li < levelCount; li++){
+          while(collected[it.pid][li].length < samples){
+            collected[it.pid][li].push(spBankDistinct(it, li * samples + collected[it.pid][li].length, used[it.pid]));
+          }
         }
       });
       if(bar) bar.style.width = Math.max(4, Math.round(chunkNo / totalChunks * 100)) + '%';
@@ -5173,15 +5227,17 @@ async function makeSpecialPaperAI(){
 
     const levels = meta.map(function(m){ return { name: m.name, desc: m.desc, qs: [] }; });
     pts.forEach(function(pt, pid){
-      for(let li = 0; li < perPoint; li++){
-        const sq = collected[pid][li];
-        levels[li].qs.push({
-          id: 'L' + li + 'P' + pid, pid: pid,
-          chapter: pt.chapter, point: pt.point, tip: pt.tip || '',
-          q: sq.q, opts: sq.opts || null, ans: sq.ans,
-          hint: sq.hint || ('先回忆这个知识点的思路：' + (pt.tip || '从定义和公式出发。')),
-          explain: sq.explain || ''
-        });
+      for(let li = 0; li < levelCount; li++){
+        for(let s = 0; s < samples; s++){
+          const sq = collected[pid][li][s];
+          levels[li].qs.push({
+            id: 'L' + li + 'P' + pid + 'S' + s, pid: pid,
+            chapter: pt.chapter, point: pt.point, tip: pt.tip || '',
+            q: sq.q, opts: sq.opts || null, ans: sq.ans,
+            hint: sq.hint || ('先回忆这个知识点的思路：' + (pt.tip || '从定义和公式出发。')),
+            explain: sq.explain || ''
+          });
+        }
       }
     });
     const paper = {
@@ -5191,7 +5247,8 @@ async function makeSpecialPaperAI(){
       source: (aiPts === 0) ? 'bank' : ((fallbackPts || partialPts) ? 'mixed' : 'ai'),
       from: { label: LAST_RESULT.label || '', pct: LAST_RESULT.pct, mastered: LAST_RESULT.mastered, weak: pts.length },
       points: pts.map(function(pt){ return { chapter: pt.chapter, point: pt.point, tip: pt.tip || '' }; }),
-      perPoint: perPoint,
+      levelCount: levelCount,
+      samples: samples,
       levels: levels,
       fallbackCount: fallbackPts + partialPts
     };
@@ -5204,7 +5261,7 @@ async function makeSpecialPaperAI(){
     SP_PAPER = paper; SP_PROG = null;
     const totalQn = spTotalQ(paper);
     if(status){
-      status.innerHTML = '✅ 已生成并保存到本机：<b>' + pts.length + '</b> 个薄弱知识点 · <b>' + totalQn + '</b> 题 · <b>' + levels.length + '</b> 关' +
+      status.innerHTML = '✅ 已生成并保存到本机：<b>' + pts.length + '</b> 个薄弱知识点 · <b>' + levels.length + '</b> 关 × 每点每关 <b>' + samples + '</b> 题 · 共 <b>' + totalQn + '</b> 题' +
         ((fallbackPts || partialPts) ? '（其中 ' + (fallbackPts + partialPts) + ' 个知识点由本地题库补齐）' : '') +
         '。可反复练习，刷新/关掉网页后仍保留。';
     }
@@ -5229,19 +5286,24 @@ function makeSpecialPaperBank(){
   const pts = spWeakPoints();
   if(!pts.length){ alert('本次没有薄弱知识点——全部已掌握，不需要专项练习 🎉'); return; }
   if(!confirmOverwriteSpecial()) return;
-  const perPoint = spChosenPerPoint();
-  spSaveCfg({ perPoint: perPoint });
-  const meta = spLevelMeta(perPoint);
+  const levelCount = spChosenLevels();
+  const samples = spChosenSamples();
+  spSaveCfg({ levels: levelCount, samples: samples });
+  const meta = spLevelMeta(levelCount);
   const levels = meta.map(function(m){ return { name: m.name, desc: m.desc, qs: [] }; });
+  const used = {};
+  pts.forEach(function(_, i){ used[i] = new Set(); });
   pts.forEach(function(pt, pid){
-    for(let li = 0; li < perPoint; li++){
-      const sq = spBankQuestionAt(pt, li);
-      levels[li].qs.push({
-        id: 'L' + li + 'P' + pid, pid: pid,
-        chapter: pt.chapter, point: pt.point, tip: pt.tip || '',
-        q: sq.q, opts: sq.opts || null, ans: sq.ans,
-        hint: sq.hint || '', explain: sq.explain || ''
-      });
+    for(let li = 0; li < levelCount; li++){
+      for(let s = 0; s < samples; s++){
+        const sq = spBankDistinct(pt, li * samples + s, used[pid]);
+        levels[li].qs.push({
+          id: 'L' + li + 'P' + pid + 'S' + s, pid: pid,
+          chapter: pt.chapter, point: pt.point, tip: pt.tip || '',
+          q: sq.q, opts: sq.opts || null, ans: sq.ans,
+          hint: sq.hint || '', explain: sq.explain || ''
+        });
+      }
     }
   });
   const paper = {
@@ -5251,7 +5313,8 @@ function makeSpecialPaperBank(){
     source: 'bank',
     from: { label: LAST_RESULT.label || '', pct: LAST_RESULT.pct, mastered: LAST_RESULT.mastered, weak: pts.length },
     points: pts.map(function(pt){ return { chapter: pt.chapter, point: pt.point, tip: pt.tip || '' }; }),
-    perPoint: perPoint,
+    levelCount: levelCount,
+    samples: samples,
     levels: levels
   };
   if(!saveSpecialPaper(paper)) return;
@@ -5264,7 +5327,7 @@ function makeSpecialPaperBank(){
   if(barWrap) barWrap.classList.add('hidden');
   if(fbBtn) fbBtn.classList.add('hidden');
   if(status){
-    status.innerHTML = '✅ 已用本地题库生成并保存到本机：<b>' + pts.length + '</b> 个薄弱知识点 · <b>' + spTotalQ(paper) + '</b> 题 · <b>' + levels.length + '</b> 关（每题带思路提示与解析，答错可看提示再试一次）。';
+    status.innerHTML = '✅ 已用本地题库生成并保存到本机：<b>' + pts.length + '</b> 个薄弱知识点 · <b>' + levels.length + '</b> 关 × 每点每关 <b>' + samples + '</b> 题 · 共 <b>' + spTotalQ(paper) + '</b> 题（每题带思路提示与解析，答错可看提示再试一次）。';
   }
   if(openBtn){ openBtn.classList.remove('hidden'); openBtn.textContent = '🚀 开始闯关（' + pts.length + ' 个知识点）'; }
   renderSpecialHomeCard();
@@ -5281,10 +5344,15 @@ function initSpecialMakePanel(){
   if(barWrap) barWrap.classList.add('hidden');
   if(fbBtn) fbBtn.classList.add('hidden');
   if(makeBtn){ makeBtn.disabled = false; makeBtn.textContent = '生成薄弱点专项闯关卷'; }
-  const sel = document.getElementById('spPerPoint');
-  if(sel){
-    const savedPP = spLoadCfg().perPoint;
-    if(savedPP >= 1 && savedPP <= 4) sel.value = String(savedPP);
+  const selLevels = document.getElementById('spLevels');
+  const selSamples = document.getElementById('spSamples');
+  if(selLevels){
+    const savedL = spLoadCfg().levels;
+    if(savedL >= 2 && savedL <= 3) selLevels.value = String(savedL);
+  }
+  if(selSamples){
+    const savedS = spLoadCfg().samples;
+    if(savedS >= 1 && savedS <= 3) selSamples.value = String(savedS);
   }
   const paper = loadSpecialPaper();
   if(paper){
