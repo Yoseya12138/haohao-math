@@ -486,6 +486,14 @@ td .tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px
       <div class="special-make" id="specialMake">
         <h3 class="sm-title">🎯 薄弱点专项闯关练习</h3>
         <p class="muted sm-desc">根据本次测评中未完全掌握的知识点，生成一份「由易到难、先引导后巩固」的闯关式专项卷：所有薄弱点集中在同一套卷里，按关卡逐题作答，不会可看提示再试，保存在本机可反复练习。</p>
+        <div class="sm-row" style="margin-bottom:4px">
+          <label class="muted" style="font-size:12.5px;align-self:center;margin-right:8px">每个薄弱知识点出题数</label>
+          <select id="spPerPoint" class="input-opt" style="width:auto;flex:none;margin:0 8px 8px 0">
+            <option value="2">2 题 · 较快</option>
+            <option value="3" selected>3 题 · 标准（推荐）</option>
+            <option value="4">4 题 · 更多练习</option>
+          </select>
+        </div>
         <div class="sm-row">
           <button class="btn btn-primary" id="btnMakeSpecial">生成薄弱点专项闯关卷</button>
           <button class="btn btn-ghost hidden" id="btnMakeFallback">用本地题库生成</button>
@@ -4411,9 +4419,27 @@ function mdToHtml(md){
 /* ============ 薄弱点专项闯关：根据薄弱知识点生成循序渐进的引导题，保存本机反复练 ============ */
 const SPECIAL_KEY = 'zbks_math_special_v1';
 const SPECIAL_PROG_KEY = 'zbks_math_special_prog_v1';
+const SP_CFG_KEY = 'zbks_math_sp_cfg_v1';
 let SP_PAPER = null;
 let SP_PROG = null;
 let SP_BUSY = false;
+
+function spLoadCfg(){
+  try{ const c = JSON.parse(localStorage.getItem(SP_CFG_KEY) || '{}'); return (c && typeof c === 'object') ? c : {}; }catch(e){ return {}; }
+}
+function spSaveCfg(o){
+  try{ localStorage.setItem(SP_CFG_KEY, JSON.stringify(o)); }catch(e){}
+}
+/* 每个薄弱知识点出几道题（闯关关数 = 题量），默认 3，用户可在结果页自选 2/3/4 */
+function spChosenPerPoint(){
+  let v = 3;
+  const sel = document.getElementById('spPerPoint');
+  if(sel && sel.value){ v = parseInt(sel.value, 10); }
+  else if(spLoadCfg().perPoint){ v = spLoadCfg().perPoint; }
+  if(isNaN(v) || v < 1) v = 3;
+  if(v > 4) v = 4;
+  return v;
+}
 
 function spSafeParse(raw){ try{ return JSON.parse(raw); }catch(e){ return null; } }
 function spMath(s){ return wrapMath(toMath(String(s == null ? '' : s))); }
@@ -4915,6 +4941,14 @@ function renderSpecialSummary(stage){
 
 /* ---- 组卷素材：本地题库兜底 / 难度阶梯 ---- */
 function spLevelMeta(perPoint){
+  if(perPoint >= 4){
+    return [
+      { name: '第 1 关 · 入门引导', desc: '最基础的一步题：照着定义或公式就能做，先建立手感。不会可以看提示再试一次。' },
+      { name: '第 2 关 · 方法巩固', desc: '同一知识点换个角度再练一道，难度略升，确认方法真的会用。' },
+      { name: '第 3 关 · 变式挑战', desc: '综合一点的小变式，检验是不是真的学会了。' },
+      { name: '第 4 关 · 综合闯关', desc: '把前面几关的方法串起来，练一道稍综合的小题，稳稳过关。' }
+    ];
+  }
   if(perPoint >= 3){
     return [
       { name: '第 1 关 · 入门引导', desc: '最基础的一步题：照着定义或公式就能做，先建立手感。不会可以看提示再试一次。' },
@@ -5099,9 +5133,10 @@ async function makeSpecialPaperAI(){
   if(bar) bar.style.width = '4%';
   if(status) status.textContent = '正在准备出题…';
 
-  const perPoint = pts.length <= 8 ? 3 : 2;
+  const perPoint = spChosenPerPoint();
+  spSaveCfg({ perPoint: perPoint });
   const meta = spLevelMeta(perPoint);
-  const CHUNK = 6;
+  const CHUNK = perPoint >= 4 ? 5 : 6;
   const totalChunks = Math.ceil(pts.length / CHUNK);
   const reportText = (AI_REPORT_MD || '').slice(0, 2200);
   const collected = {};
@@ -5194,7 +5229,8 @@ function makeSpecialPaperBank(){
   const pts = spWeakPoints();
   if(!pts.length){ alert('本次没有薄弱知识点——全部已掌握，不需要专项练习 🎉'); return; }
   if(!confirmOverwriteSpecial()) return;
-  const perPoint = pts.length <= 8 ? 3 : 2;
+  const perPoint = spChosenPerPoint();
+  spSaveCfg({ perPoint: perPoint });
   const meta = spLevelMeta(perPoint);
   const levels = meta.map(function(m){ return { name: m.name, desc: m.desc, qs: [] }; });
   pts.forEach(function(pt, pid){
@@ -5245,6 +5281,11 @@ function initSpecialMakePanel(){
   if(barWrap) barWrap.classList.add('hidden');
   if(fbBtn) fbBtn.classList.add('hidden');
   if(makeBtn){ makeBtn.disabled = false; makeBtn.textContent = '生成薄弱点专项闯关卷'; }
+  const sel = document.getElementById('spPerPoint');
+  if(sel){
+    const savedPP = spLoadCfg().perPoint;
+    if(savedPP >= 1 && savedPP <= 4) sel.value = String(savedPP);
+  }
   const paper = loadSpecialPaper();
   if(paper){
     const g = loadSpecialProg(paper);
