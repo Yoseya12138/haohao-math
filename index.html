@@ -165,6 +165,75 @@ td .tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px
 .ai-chat-input textarea{flex:1;min-width:0;min-height:46px;max-height:140px;resize:none;font-size:16px;line-height:1.5;padding:10px 12px;margin-right:8px;border-radius:10px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);font-family:inherit;outline:none;display:block}
 .ai-chat-input textarea:focus{border-color:var(--accent)}
 .ai-chat-input .btn{padding:11px 18px;white-space:nowrap;flex:none}
+
+/* ===== 薄弱点专项闯关 ===== */
+.special-home.hidden{display:none}
+.sp-home-head{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.sp-badge{font-size:11.5px;padding:2px 10px;border-radius:20px;background:rgba(79,140,255,.16);color:var(--accent2);border:1px solid rgba(79,140,255,.35);white-space:nowrap;margin-top:4px}
+.sp-home-status{font-size:13px;color:var(--muted);margin:8px 0 12px;line-height:1.7}
+.sp-home-status b{color:var(--accent2)}
+.sp-home-btns,.sp-actions,.sp-head-btns{display:flex;flex-wrap:wrap;align-items:center}
+.sp-home-btns .btn,.sp-actions .btn,.sp-head-btns .btn{margin:0 8px 8px 0}
+.sp-btn-sm{font-size:13px;padding:8px 14px}
+.sp-danger{color:#ff9a9a}
+.special-make{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.sm-title{font-size:14.5px;margin-bottom:4px;color:var(--accent2)}
+.sm-desc{font-size:12.5px;margin-bottom:10px}
+.sm-row{display:flex;flex-wrap:wrap}
+.sm-row .btn{margin:0 8px 8px 0}
+.sm-status{font-size:12.5px;margin-top:6px;line-height:1.7;word-break:break-word;color:var(--muted)}
+.sm-status b{color:var(--accent2)}
+.sp-head-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.sp-steps{display:flex;flex-wrap:wrap;margin:12px 0 4px}
+.sp-step{font-size:12px;padding:5px 11px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);margin:0 8px 8px 0;white-space:nowrap}
+.sp-step.active{border-color:var(--accent);color:var(--accent2);background:rgba(79,140,255,.12);font-weight:700}
+.sp-step.done{border-color:rgba(63,185,111,.6);color:var(--ok);background:rgba(63,185,111,.1)}
+.sp-level-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.sp-level-name{font-size:15px;font-weight:700;color:var(--accent2)}
+.sp-level-count{font-size:12px;color:var(--muted)}
+.sp-level-desc{font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.65}
+.sp-q-meta{display:inline-block;font-size:11.5px;color:var(--accent2);background:rgba(79,140,255,.12);padding:2px 9px;border-radius:20px;margin-bottom:10px}
+.sp-qtext{font-size:15px;line-height:1.85;margin-bottom:12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sp-qtext svg,.sp-opts svg,.sp-feedback svg,.sp-sum svg{max-width:100%;height:auto}
+.sp-opt.sp-locked{pointer-events:none;cursor:default}
+.sp-opt.sp-locked:not(.sp-ans):not(.sp-pick-wrong){opacity:.82}
+.opt.sp-ans,.sp-opt.sp-ans{border-color:var(--ok);background:rgba(63,185,111,.16);opacity:1}
+.opt.sp-ans .key,.sp-opt.sp-ans .key{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.sp-pick-wrong,.sp-opt.sp-pick-wrong{border-color:var(--bad);background:rgba(224,92,92,.12);opacity:1}
+.opt.sp-pick-wrong .key,.sp-opt.sp-pick-wrong .key{background:var(--bad);border-color:var(--bad);color:#fff}
+.sp-input{width:100%;display:block;margin-top:2px}
+.sp-feedback{border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.75;word-break:break-word}
+.sp-feedback.ok{background:rgba(63,185,111,.1);border:1px solid rgba(63,185,111,.5)}
+.sp-feedback.warn{background:rgba(224,165,60,.1);border:1px solid rgba(224,165,60,.5)}
+.sp-feedback.info{background:rgba(79,140,255,.1);border:1px solid rgba(79,140,255,.45)}
+.sp-fb-title{font-size:14px;font-weight:700;margin-bottom:4px}
+.sp-feedback.ok .sp-fb-title{color:var(--ok)}
+.sp-feedback.warn .sp-fb-title{color:var(--warn)}
+.sp-feedback.info .sp-fb-title{color:var(--accent2)}
+.sp-hint,.sp-explain{background:var(--panel2);border-radius:9px;padding:10px 12px;margin:8px 0;font-size:13.5px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sp-hint{border-left:3px solid var(--warn)}
+.sp-explain{border-left:3px solid var(--accent)}
+.sp-hint b,.sp-explain b{color:var(--accent2)}
+.sp-try-tip{font-size:12px;color:var(--warn);margin:0 10px 8px 0;align-self:center}
+.sp-clear{text-align:center;padding:18px 8px}
+.sp-clear-emoji{font-size:38px;line-height:1.2}
+.sp-clear-title{font-size:18px;font-weight:700;color:var(--accent2);margin-top:6px}
+.sp-clear .sp-actions{justify-content:center}
+.sp-sum-top{font-size:19px;font-weight:700;color:var(--ok);margin-bottom:4px}
+.sp-hist{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+.sp-hist-title{font-size:12.5px;font-weight:700;color:var(--accent2);margin-bottom:5px}
+.sp-hist-row{font-size:12.5px;color:var(--muted);line-height:1.8}
+.sp-pt-list{display:flex;flex-direction:column}
+.sp-pt{display:flex;flex-wrap:wrap;align-items:center;padding:7px 10px;border-radius:8px;margin-bottom:6px;background:var(--panel2);border-left:3px solid var(--line);font-size:13px}
+.sp-pt.ok{border-left-color:var(--ok)}
+.sp-pt.mid{border-left-color:var(--warn)}
+.sp-pt.weak{border-left-color:var(--bad)}
+.sp-pt-name{font-weight:600;margin-right:8px}
+.sp-pt-tag{font-size:11px;padding:1px 8px;border-radius:20px;background:rgba(127,127,127,.16);color:var(--muted);margin-right:8px}
+.sp-pt.ok .sp-pt-tag{color:var(--ok);background:rgba(63,185,111,.14)}
+.sp-pt.mid .sp-pt-tag{color:var(--warn);background:rgba(224,165,60,.14)}
+.sp-pt.weak .sp-pt-tag{color:var(--bad);background:rgba(224,92,92,.14)}
+.sp-pt-sub{font-size:11.5px;color:var(--muted)}
 .center{text-align:center;padding:40px 20px}
 .center .big{font-size:20px;font-weight:700;margin-bottom:8px}
 .note{font-size:12px;color:var(--muted);margin-top:6px}
@@ -367,6 +436,9 @@ td .tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px
     <div class="history-hint" id="historyHint"></div>
   </div>
 
+  <!-- 已保存的薄弱点专项闯关卷入口（有存档时才显示） -->
+  <div id="specialHomeCard" class="card special-home hidden"></div>
+
   <!-- 答题页 -->
   <div id="quizView" class="hidden">
     <div class="toolbar">
@@ -411,12 +483,30 @@ td .tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px
       </div>
       <div id="aiLoading" class="hidden" style="text-align:center;padding:20px;color:var(--muted)">AI 分析中，请稍候…</div>
       <div id="aiReport" class="hidden"></div>
+      <div class="special-make" id="specialMake">
+        <h3 class="sm-title">🎯 薄弱点专项闯关练习</h3>
+        <p class="muted sm-desc">根据本次测评中未完全掌握的知识点，生成一份「由易到难、先引导后巩固」的闯关式专项卷：所有薄弱点集中在同一套卷里，按关卡逐题作答，不会可看提示再试，保存在本机可反复练习。</p>
+        <div class="sm-row">
+          <button class="btn btn-primary" id="btnMakeSpecial">生成薄弱点专项闯关卷</button>
+          <button class="btn btn-ghost hidden" id="btnMakeFallback">用本地题库生成</button>
+          <button class="btn btn-primary hidden" id="btnOpenSpecial">开始闯关</button>
+        </div>
+        <div class="bar hidden" id="spGenBarWrap" style="margin-top:6px"><i id="spGenBar" style="width:0%"></i></div>
+        <div class="sm-status" id="specialStatus"></div>
+      </div>
     </div>
     <div class="card" id="resultBreakdown"></div>
     <div class="center">
       <button class="btn btn-primary" id="btnAgain">再抽一套（换卷重做）</button>
       <button class="btn btn-ghost" id="btnReset2" style="margin-left:10px">回到首页</button>
     </div>
+  </div>
+
+  <!-- 薄弱点专项闯关页 -->
+  <div id="specialView" class="hidden">
+    <div class="card" id="spHead"></div>
+    <div class="card sp-sum" id="spStage"></div>
+    <div class="center" id="spFoot" style="padding:10px 0 20px"></div>
   </div>
 </div>
 
@@ -3154,8 +3244,9 @@ function scrollTopSafe(){
 }
 
 function show(view){
-  ['startView','quizView','resultView'].forEach(v=>{
-    document.getElementById(v).classList.add('hidden');
+  ['startView','quizView','resultView','specialView'].forEach(v=>{
+    const el = document.getElementById(v);
+    if(el) el.classList.add('hidden');
   });
   document.getElementById(view).classList.remove('hidden');
   scrollTopSafe();
@@ -3208,6 +3299,7 @@ function renderStart(){
   show('startView');
   state = saved;   // 让顶部状态条与实际进度一致
   updatePill();
+  renderSpecialHomeCard();
 }
 
 function renderQuiz(){
@@ -3599,6 +3691,7 @@ function renderResult(){
   // 交卷后释放答题页 220 张题卡的 DOM 与已排版的 SVG，降低内存占用
   try{ document.getElementById('questionList').innerHTML = ''; }catch(e){}
   initAiPanel();
+  initSpecialMakePanel();
   updatePill();
   // 逐题卡片：默认「全部」，可切「只看错题」；每页只渲染并排版 15 题
   const ANS_PAGE = 15;
@@ -4315,6 +4408,858 @@ function mdToHtml(md){
   }
 }
 
+/* ============ 薄弱点专项闯关：根据薄弱知识点生成循序渐进的引导题，保存本机反复练 ============ */
+const SPECIAL_KEY = 'zbks_math_special_v1';
+const SPECIAL_PROG_KEY = 'zbks_math_special_prog_v1';
+let SP_PAPER = null;
+let SP_PROG = null;
+let SP_BUSY = false;
+
+function spSafeParse(raw){ try{ return JSON.parse(raw); }catch(e){ return null; } }
+function spMath(s){ return wrapMath(toMath(String(s == null ? '' : s))); }
+
+function loadSpecialPaper(){
+  let rawStr = null;
+  try{ rawStr = localStorage.getItem(SPECIAL_KEY); }catch(e){ return null; }
+  const p = spSafeParse(rawStr || 'null');
+  if(!p || typeof p !== 'object' || !p.id || !Array.isArray(p.levels) || !p.levels.length) return null;
+  if(!Array.isArray(p.points) || !p.points.length) return null;
+  for(let li = 0; li < p.levels.length; li++){
+    const lv = p.levels[li];
+    if(!lv || !Array.isArray(lv.qs) || !lv.qs.length) return null;
+    for(let qi = 0; qi < lv.qs.length; qi++){
+      const q = lv.qs[qi];
+      if(!q || typeof q.q !== 'string' || !q.q || q.ans == null) return null;
+      if(q.opts && q.opts.length && (q.ans < 0 || q.ans >= q.opts.length)) return null;
+    }
+  }
+  return p;
+}
+function saveSpecialPaper(p){
+  try{ localStorage.setItem(SPECIAL_KEY, JSON.stringify(p)); return true; }
+  catch(e){
+    alert('保存闯关卷失败：浏览器本地存储空间不足。\n可先清理部分历史记录后重试。');
+    return false;
+  }
+}
+function spTotalQ(paper){
+  return (paper.levels || []).reduce(function(a, lv){ return a + (lv.qs ? lv.qs.length : 0); }, 0);
+}
+function freshSpecialProg(paper, old){
+  const prev = (old && old.paperId === paper.id) ? old : null;
+  const hist = (prev && Array.isArray(prev.history)) ? prev.history.slice(-20) : [];
+  const attempt = (prev ? ((prev.attempt | 0) || 0) : 0) + 1;
+  return {
+    ver: 1, paperId: paper.id, attempt: attempt, startedAt: Date.now(), finishedAt: 0,
+    level: 0, qi: 0, phase: 'ask', selected: null, input: '', wrongTries: 0,
+    records: {}, history: hist, finished: false
+  };
+}
+function loadSpecialProg(paper){
+  let rawStr = null;
+  try{ rawStr = localStorage.getItem(SPECIAL_PROG_KEY); }catch(e){ return freshSpecialProg(paper, null); }
+  const raw = spSafeParse(rawStr || 'null');
+  if(raw && raw.ver === 1 && raw.paperId === paper.id && typeof raw.level === 'number' &&
+     raw.level >= 0 && raw.level < paper.levels.length){
+    raw.records = (raw.records && typeof raw.records === 'object') ? raw.records : {};
+    raw.history = Array.isArray(raw.history) ? raw.history.slice(-20) : [];
+    raw.attempt = (raw.attempt | 0) || 1;
+    raw.finished = !!raw.finished;
+    raw.phase = (['ask','retry','done','explain','levelclear','finished'].indexOf(raw.phase) >= 0) ? raw.phase : 'ask';
+    if(raw.finished){ raw.phase = 'finished'; }
+    raw.selected = (typeof raw.selected === 'number') ? raw.selected : null;
+    raw.input = (typeof raw.input === 'string') ? raw.input : '';
+    raw.wrongTries = raw.wrongTries | 0;
+    raw.startedAt = raw.startedAt || Date.now();
+    const lv = paper.levels[raw.level];
+    if(raw.qi < 0 || raw.qi >= lv.qs.length) raw.qi = 0;
+    return raw;
+  }
+  return freshSpecialProg(paper, (raw && raw.paperId === paper.id) ? raw : null);
+}
+function saveSpecialProg(){
+  if(!SP_PROG) return false;
+  try{ localStorage.setItem(SPECIAL_PROG_KEY, JSON.stringify(SP_PROG)); return true; }
+  catch(e){ return false; }
+}
+function spRecCounts(g){
+  let ok = 0, hint = 0, guided = 0;
+  const rec = (g && g.records) || {};
+  Object.keys(rec).forEach(function(k){
+    const v = rec[k];
+    if(v === 'ok') ok++; else if(v === 'hint') hint++; else if(v === 'guided') guided++;
+  });
+  return { ok: ok, hint: hint, guided: guided, total: ok + hint + guided };
+}
+
+function spWeakPoints(){
+  if(!LAST_RESULT || !Array.isArray(LAST_RESULT.kList)) return [];
+  return LAST_RESULT.kList.filter(function(k){ return k.status !== 'master'; })
+    .map(function(k){
+      return { chapter: k.chapter, point: k.point, tip: k.tip || '', right: k.right, total: k.total };
+    });
+}
+
+/* ---- 首页已保存的闯关卷入口 ---- */
+function deleteSpecialAll(){
+  if(!confirm('删除本机保存的薄弱点闯关卷及练习进度？\n（不会影响你的测评进度、历史成绩和 AI 配置）')) return;
+  try{ localStorage.removeItem(SPECIAL_KEY); localStorage.removeItem(SPECIAL_PROG_KEY); }catch(e){}
+  SP_PAPER = null; SP_PROG = null;
+  renderSpecialHomeCard();
+}
+function renderSpecialHomeCard(){
+  const box = document.getElementById('specialHomeCard');
+  if(!box) return;
+  const p = loadSpecialPaper();
+  if(!p){ box.classList.add('hidden'); box.innerHTML = ''; return; }
+  const g = loadSpecialProg(p);
+  const total = spTotalQ(p);
+  const passed = Object.keys(g.records || {}).length;
+  const histCnt = (g.history || []).length;
+  let status;
+  if(g.finished){
+    const last = histCnt ? g.history[histCnt - 1] : { ok: 0, hint: 0, guided: 0 };
+    status = '已完成 <b>' + (histCnt || 1) + '</b> 次练习 · 上次：一次做对 <b>' + (last.ok || 0) + '</b> 题 · 提示后做对 ' + (last.hint || 0) + ' 题 · 看解析学会 ' + (last.guided || 0) + ' 题';
+  }else if(passed > 0 || g.level > 0 || histCnt > 0){
+    status = '上次练到 <b>第 ' + (g.level + 1) + ' 关</b> · 本遍已过 <b>' + passed + ' / ' + total + '</b> 题' + (histCnt ? ' · 之前完成 ' + histCnt + ' 次' : '');
+  }else{
+    status = '尚未开始（共 ' + total + ' 题，' + p.levels.length + ' 关）';
+  }
+  const srcTxt = p.source === 'ai' ? 'AI 定制引导题' : (p.source === 'mixed' ? 'AI 定制 + 本地题库补全' : '本地题库引导');
+  const doing = !g.finished && (passed > 0 || g.level > 0 || g.qi > 0);
+  box.classList.remove('hidden');
+  box.innerHTML =
+    '<div class="sp-home-head">' +
+      '<div>' +
+        '<h2 style="font-size:16px;margin-bottom:4px">🎯 薄弱点专项闯关（已保存在本机）</h2>' +
+        '<div class="muted" style="font-size:12.5px">' + p.points.length + ' 个薄弱知识点 · ' + p.levels.length + ' 关 · ' + total + ' 题 · ' + srcTxt + '</div>' +
+      '</div>' +
+      '<span class="sp-badge">' + (g.finished ? '已完成' : (doing ? '进行中' : '新卷')) + '</span>' +
+    '</div>' +
+    '<div class="sp-home-status">' + status + '</div>' +
+    '<div class="sp-home-btns">' +
+      (g.finished
+        ? '<button class="btn btn-primary sp-btn-sm" id="spHomeAgain">再练一遍</button>' +
+          '<button class="btn btn-ghost sp-btn-sm" id="spHomeView">查看闯关总结</button>'
+        : '<button class="btn btn-primary sp-btn-sm" id="spHomeGo">' + (doing ? '继续闯关' : '开始闯关') + '</button>' +
+          (doing ? '<button class="btn btn-ghost sp-btn-sm" id="spHomeRestart">重新开始</button>' : '')) +
+      '<button class="btn btn-ghost sp-btn-sm sp-danger" id="spHomeDel">删除</button>' +
+    '</div>';
+  const bind = function(id, fn){ const el = document.getElementById(id); if(el) el.addEventListener('click', fn); };
+  bind('spHomeGo', function(){ openSpecial(); });
+  bind('spHomeView', function(){ openSpecial(); });
+  bind('spHomeAgain', function(){ restartSpecialFromHome(); });
+  bind('spHomeRestart', function(){ restartSpecialFromHome(); });
+  bind('spHomeDel', deleteSpecialAll);
+}
+function restartSpecialFromHome(){
+  const paper = loadSpecialPaper();
+  if(!paper) return;
+  if(!confirm('重新开始这份闯关卷？当前这一遍的作答进度会清空（已完成的练习次数会保留）。')) return;
+  SP_PAPER = paper;
+  SP_PROG = freshSpecialProg(paper, loadSpecialProg(paper));
+  saveSpecialProg();
+  show('specialView');
+  renderSpecial();
+}
+
+/* ---- 闯关视图 ---- */
+function openSpecial(){
+  const paper = loadSpecialPaper();
+  if(!paper){
+    alert('本机还没有保存的专项闯关卷，请先在测评结果页生成。');
+    renderStart();
+    return;
+  }
+  SP_PAPER = paper;
+  SP_PROG = loadSpecialProg(paper);
+  saveSpecialProg();
+  show('specialView');
+  renderSpecial();
+}
+function restartSpecial(){
+  if(!SP_PAPER || !SP_PROG) return;
+  const msg = SP_PROG.finished
+    ? '再练一遍？本遍成绩已记入练习次数，将从第 1 关重新开始。'
+    : '重新开始本次闯关？当前这一遍的作答进度会清空（已完成的练习次数会保留）。';
+  if(!confirm(msg)) return;
+  SP_PROG = freshSpecialProg(SP_PAPER, SP_PROG);
+  saveSpecialProg();
+  renderSpecial();
+  scrollTopSafe();
+}
+function renderSpecial(){
+  if(!SP_PAPER || !SP_PROG) return;
+  renderSpecialHead();
+  renderSpecialStage();
+}
+
+function renderSpecialHead(){
+  const p = SP_PAPER, g = SP_PROG;
+  const head = document.getElementById('spHead');
+  if(!head) return;
+  const total = spTotalQ(p);
+  const passed = Object.keys(g.records || {}).length;
+  const histCnt = (g.history || []).length;
+  let steps = '';
+  p.levels.forEach(function(lv, li){
+    let cls = 'sp-step', tag = '🔒';
+    if(g.finished || li < g.level){ cls += ' done'; tag = '✔'; }
+    else if(li === g.level){ cls += ' active'; tag = (g.phase === 'levelclear') ? '🎉' : '▶'; }
+    steps += '<div class="' + cls + '">' + tag + ' ' + escHtml(lv.name || ('第 ' + (li + 1) + ' 关')) + '</div>';
+  });
+  const srcTxt = p.source === 'ai' ? 'AI 定制' : (p.source === 'mixed' ? 'AI + 本地题库补全' : '本地题库');
+  const fromTxt = (p.from && p.from.label)
+    ? ' · 来自「' + escHtml(p.from.label) + '」' + (typeof p.from.pct === 'number' ? '（' + p.from.pct + '%）' : '')
+    : '';
+  head.innerHTML =
+    '<div class="sp-head-top">' +
+      '<div>' +
+        '<h2 style="font-size:17px">🎯 薄弱点专项闯关</h2>' +
+        '<div class="muted" style="font-size:12.5px;margin-top:4px">针对 ' + p.points.length + ' 个薄弱知识点 · ' + p.levels.length + ' 关 · 共 ' + total + ' 题 · ' + srcTxt + fromTxt + '</div>' +
+      '</div>' +
+      '<div class="sp-head-btns">' +
+        '<button class="btn btn-ghost sp-btn-sm" id="spHomeBtn">回到首页</button>' +
+        (g.finished ? '' : '<button class="btn btn-ghost sp-btn-sm" id="spRestartBtn">重新开始</button>') +
+      '</div>' +
+    '</div>' +
+    '<div class="sp-steps">' + steps + '</div>' +
+    '<div class="bar" style="margin:8px 0 4px"><i style="width:' + (total ? Math.round(passed / total * 100) : 0) + '%"></i></div>' +
+    '<div class="bar-label"><span>本次进度：已通过 ' + passed + ' / ' + total + ' 题' + ((g.attempt > 1 || histCnt) ? ' · 第 ' + g.attempt + ' 次练习' + (histCnt ? '（已完成 ' + histCnt + ' 次）' : '') : '') + '</span><span>' + (g.finished ? '已通关' : '第 ' + (g.level + 1) + ' 关') + '</span></div>';
+  const homeBtn = document.getElementById('spHomeBtn');
+  if(homeBtn) homeBtn.addEventListener('click', function(){ renderStart(); });
+  const rb = document.getElementById('spRestartBtn');
+  if(rb) rb.addEventListener('click', restartSpecial);
+}
+
+function spOptsHtml(q, state){
+  if(!q.opts || !q.opts.length) return '';
+  const keys = ['A','B','C','D','E','F'];
+  return '<div class="opts sp-opts">' + q.opts.map(function(o, oi){
+    let cls = 'opt sp-opt';
+    if(state.locked) cls += ' sp-locked';
+    else if(state.selected === oi) cls += ' sel';
+    if(state.reveal){
+      if(oi === q.ans) cls += ' sp-ans';
+      else if(state.selected === oi) cls += ' sp-pick-wrong';
+    } else if(state.locked && state.selected === oi){
+      cls += ' sel';
+    }
+    return '<div class="' + cls + '"' + (state.locked ? '' : ' data-oi="' + oi + '"') + '><span class="key">' + (keys[oi] || (oi + 1)) + '</span><span>' + spMath(o) + '</span></div>';
+  }).join('') + '</div>';
+}
+
+function renderSpecialStage(){
+  const stage = document.getElementById('spStage');
+  if(!stage) return;
+  const p = SP_PAPER, g = SP_PROG;
+  if(!p || !g) return;
+  if(g.finished || g.phase === 'finished'){ renderSpecialSummary(stage); return; }
+  if(g.phase === 'levelclear'){ renderSpecialLevelClear(stage); return; }
+  const lv = p.levels[g.level];
+  if(!lv || !lv.qs[g.qi]){
+    g.phase = 'levelclear'; saveSpecialProg(); renderSpecialLevelClear(stage); return;
+  }
+  const q = lv.qs[g.qi];
+  const lastQ = g.qi >= lv.qs.length - 1;
+  const keys = ['A','B','C','D','E','F'];
+  let bodyHtml = '';
+  let fbHtml = '';
+
+  if(g.phase === 'ask'){
+    if(q.opts && q.opts.length){
+      bodyHtml = spOptsHtml(q, { locked: false, selected: g.selected, reveal: false });
+    }else{
+      bodyHtml = '<input class="input-opt sp-input" id="spInput" type="text" placeholder="请输入答案" value="' + escHtml(g.input || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false">';
+    }
+    fbHtml = '<div class="sp-actions" style="margin-top:14px">' +
+      (g.wrongTries > 0 ? '<span class="sp-try-tip">已看过提示，这次仔细核对再提交</span>' : '') +
+      '<button class="btn btn-primary" id="spSubmitBtn">确认提交</button></div>';
+  }else if(g.phase === 'retry'){
+    if(q.opts && q.opts.length){
+      bodyHtml = spOptsHtml(q, { locked: true, selected: g.selected, reveal: false });
+    }else{
+      bodyHtml = '<input class="input-opt sp-input" type="text" value="' + escHtml(g.input || '') + '" disabled>';
+    }
+    fbHtml =
+      '<div class="sp-feedback warn" style="margin-top:14px">' +
+        '<div class="sp-fb-title">✗ 还差一点，再想想 —— 先看引导提示</div>' +
+        '<div class="sp-hint"><b>💡 引导提示：</b>' + spMath(q.hint || ('先回忆这个知识点的思路：' + (q.tip || '从定义和公式出发。'))) + '</div>' +
+        '<div class="sp-actions"><button class="btn btn-primary sp-btn-sm" id="spRetryBtn">再试一次</button>' +
+        '<button class="btn btn-ghost sp-btn-sm" id="spGiveupBtn">看解析并继续</button></div>' +
+      '</div>';
+  }else if(g.phase === 'done'){
+    if(q.opts && q.opts.length){
+      bodyHtml = spOptsHtml(q, { locked: true, selected: g.selected, reveal: true });
+    }else{
+      bodyHtml = '<input class="input-opt sp-input" type="text" value="' + escHtml(g.input || '') + '" disabled>';
+    }
+    fbHtml =
+      '<div class="sp-feedback ok" style="margin-top:14px">' +
+        '<div class="sp-fb-title">' + (g.wrongTries > 0 ? '✅ 这次答对了！（提示后自己算对）' : '✅ 答对了！（一次就做对）') + '</div>' +
+        (q.explain ? '<div class="sp-explain"><b>解析：</b>' + spMath(q.explain) + '</div>' : '') +
+        '<div class="sp-actions"><button class="btn btn-primary sp-btn-sm" id="spNextBtn">' + (lastQ ? '本关完成 · 领取过关' : '下一题') + '</button></div>' +
+      '</div>';
+  }else{ // explain
+    if(q.opts && q.opts.length){
+      bodyHtml = spOptsHtml(q, { locked: true, selected: g.selected, reveal: true });
+    }else{
+      bodyHtml = '<input class="input-opt sp-input" type="text" value="' + escHtml(g.input || '') + '" disabled>';
+    }
+    fbHtml =
+      '<div class="sp-feedback info" style="margin-top:14px">' +
+        '<div class="sp-fb-title">📖 没关系，看懂解析再继续</div>' +
+        (q.hint ? '<div class="sp-hint"><b>💡 提示：</b>' + spMath(q.hint) + '</div>' : '') +
+        (q.explain ? '<div class="sp-explain"><b>解析：</b>' + spMath(q.explain) + '</div>' : '') +
+        (!(q.opts && q.opts.length) ? '<div class="sp-explain"><b>正确答案：</b>' + spMath(q.ans) + '</div>' : '') +
+        '<div class="sp-actions"><button class="btn btn-primary sp-btn-sm" id="spNextBtn">' + (lastQ ? '本关完成 · 领取过关' : '下一题') + '</button></div>' +
+      '</div>';
+  }
+
+  stage.innerHTML =
+    '<div class="sp-level-head"><span class="sp-level-name">' + escHtml(lv.name || '') + '</span>' +
+      '<span class="sp-level-count">第 ' + (g.qi + 1) + ' / ' + lv.qs.length + ' 题</span></div>' +
+    (lv.desc ? '<div class="sp-level-desc">' + escHtml(lv.desc) + '</div>' : '') +
+    '<div class="sp-q-meta">薄弱知识点：' + escHtml((q.chapter || '') + ' · ' + (q.point || '')) + '</div>' +
+    '<div class="sp-qtext">' + spMath(q.q) + '</div>' +
+    bodyHtml + fbHtml;
+
+  if(g.phase === 'ask'){
+    const opts = stage.querySelectorAll('.sp-opt[data-oi]');
+    for(let i = 0; i < opts.length; i++){
+      (function(el){
+        el.addEventListener('click', function(){
+          if(SP_PROG.phase !== 'ask') return;
+          g.selected = parseInt(el.getAttribute('data-oi'), 10);
+          saveSpecialProg();
+          for(let k = 0; k < opts.length; k++){ opts[k].classList.remove('sel'); }
+          el.classList.add('sel');
+        });
+      })(opts[i]);
+    }
+    const inp = document.getElementById('spInput');
+    if(inp && inp.addEventListener){
+      inp.addEventListener('input', function(){ g.input = inp.value; saveSpecialProg(); });
+    }
+    const sb = document.getElementById('spSubmitBtn');
+    if(sb) sb.addEventListener('click', spSubmitAnswer);
+  }else if(g.phase === 'retry'){
+    const rb = document.getElementById('spRetryBtn');
+    if(rb) rb.addEventListener('click', spRetryQuestion);
+    const gb = document.getElementById('spGiveupBtn');
+    if(gb) gb.addEventListener('click', spGiveUpQuestion);
+  }else{
+    const nb = document.getElementById('spNextBtn');
+    if(nb) nb.addEventListener('click', spAdvanceQuestion);
+  }
+  typesetInBatches([stage]);
+}
+
+function spSubmitAnswer(){
+  const p = SP_PAPER, g = SP_PROG;
+  if(!p || !g || g.phase !== 'ask') return;
+  const lv = p.levels[g.level];
+  const q = lv && lv.qs[g.qi];
+  if(!q) return;
+  let ok = false;
+  if(q.opts && q.opts.length){
+    if(g.selected == null){ alert('请先选择一个选项，再提交。'); return; }
+    ok = (g.selected === q.ans);
+  }else{
+    const inp = document.getElementById('spInput');
+    const val = inp ? inp.value : (g.input || '');
+    g.input = val;
+    if(!String(val).trim()){ alert('请先填写答案，再提交。'); return; }
+    ok = (String(val).trim() === String(q.ans == null ? '' : q.ans).trim());
+  }
+  if(ok){
+    g.records[q.id] = (g.wrongTries > 0) ? 'hint' : 'ok';
+    g.phase = 'done';
+  }else if(g.wrongTries >= 1){
+    // 第二次仍错：直接给出完整解析，看懂后再进入下一题
+    g.wrongTries = 2;
+    g.records[q.id] = 'guided';
+    g.phase = 'explain';
+  }else{
+    g.wrongTries = 1;
+    g.phase = 'retry';
+  }
+  saveSpecialProg();
+  renderSpecial();
+}
+function spRetryQuestion(){
+  const g = SP_PROG;
+  if(!g || g.phase !== 'retry') return;
+  g.phase = 'ask'; g.selected = null; g.input = '';
+  saveSpecialProg();
+  renderSpecial();
+}
+function spGiveUpQuestion(){
+  const p = SP_PAPER, g = SP_PROG;
+  if(!p || !g || g.phase !== 'retry') return;
+  const lv = p.levels[g.level];
+  const q = lv && lv.qs[g.qi];
+  if(q) g.records[q.id] = 'guided';
+  g.phase = 'explain';
+  saveSpecialProg();
+  renderSpecial();
+}
+function spAdvanceQuestion(){
+  const p = SP_PAPER, g = SP_PROG;
+  if(!p || !g) return;
+  const lv = p.levels[g.level];
+  if(!lv) return;
+  if(g.qi < lv.qs.length - 1){
+    g.qi++;
+    g.phase = 'ask'; g.selected = null; g.input = ''; g.wrongTries = 0;
+  }else{
+    g.phase = 'levelclear'; g.selected = null; g.input = ''; g.wrongTries = 0;
+  }
+  saveSpecialProg();
+  renderSpecial();
+  scrollTopSafe();
+}
+
+function renderSpecialLevelClear(stage){
+  const p = SP_PAPER, g = SP_PROG;
+  const lv = p.levels[g.level];
+  let ok = 0, hint = 0, guided = 0;
+  lv.qs.forEach(function(q){
+    const v = g.records[q.id];
+    if(v === 'ok') ok++; else if(v === 'hint') hint++; else if(v === 'guided') guided++;
+  });
+  const last = g.level >= p.levels.length - 1;
+  stage.innerHTML =
+    '<div class="sp-clear">' +
+      '<div class="sp-clear-emoji">🎉</div>' +
+      '<div class="sp-clear-title">' + escHtml(lv.name || '') + ' 通过！</div>' +
+      '<div class="muted" style="margin:8px 0 12px;font-size:13px">本关 ' + lv.qs.length + ' 题：一次做对 <b>' + ok + '</b> · 提示后做对 <b>' + hint + '</b> · 看解析学会 <b>' + guided + '</b></div>' +
+      '<div class="sp-actions" style="justify-content:center">' +
+        '<button class="btn btn-primary" id="spNextLevelBtn">' + (last ? '领取通关 · 查看总结' : '进入 ' + escHtml(p.levels[g.level + 1].name || ('第 ' + (g.level + 2) + ' 关'))) + '</button>' +
+      '</div>' +
+    '</div>';
+  const btn = document.getElementById('spNextLevelBtn');
+  if(btn) btn.addEventListener('click', spGoNextLevel);
+}
+function spGoNextLevel(){
+  const p = SP_PAPER, g = SP_PROG;
+  if(!p || !g) return;
+  if(g.level >= p.levels.length - 1){
+    if(!g.finished){
+      g.finished = true;
+      g.phase = 'finished';
+      g.finishedAt = Date.now();
+      const c = spRecCounts(g);
+      g.history = (g.history || []).concat([{
+        at: g.finishedAt, attempt: g.attempt,
+        ok: c.ok, hint: c.hint, guided: c.guided, total: c.total
+      }]).slice(-20);
+      saveSpecialProg();
+    }
+    renderSpecial();
+    scrollTopSafe();
+  }else{
+    g.level++;
+    g.qi = 0;
+    g.phase = 'ask'; g.selected = null; g.input = ''; g.wrongTries = 0;
+    saveSpecialProg();
+    renderSpecial();
+    scrollTopSafe();
+  }
+}
+
+function renderSpecialSummary(stage){
+  const p = SP_PAPER, g = SP_PROG;
+  const c = spRecCounts(g);
+  const total = spTotalQ(p);
+  const hist = (g.history || []);
+  let histHtml = '';
+  hist.slice(-5).forEach(function(h){
+    histHtml += '<div class="sp-hist-row">第 ' + (h.attempt || '?') + ' 次：一次做对 ' + (h.ok || 0) + ' · 提示后做对 ' + (h.hint || 0) + ' · 看解析学会 ' + (h.guided || 0) + ' / ' + (h.total || total) + ' 题</div>';
+  });
+  let ptsHtml = '';
+  p.points.forEach(function(pt, pid){
+    let ok = 0, hint = 0, guided = 0;
+    for(let li = 0; li < p.levels.length; li++){
+      const v = g.records['L' + li + 'P' + pid];
+      if(v === 'ok') ok++; else if(v === 'hint') hint++; else if(v === 'guided') guided++;
+    }
+    const cls = ok === p.levels.length ? 'ok' : (ok >= 1 ? 'mid' : 'weak');
+    const tag = ok === p.levels.length ? '独立过关' : (ok >= 1 ? '再巩固一下' : '重点复习');
+    ptsHtml += '<div class="sp-pt ' + cls + '"><span class="sp-pt-name">' + escHtml(pt.point) + '</span>' +
+      '<span class="sp-pt-tag">' + tag + '</span>' +
+      '<span class="sp-pt-sub">一次对 ' + ok + ' / 提示后 ' + hint + ' / 看解析 ' + guided + '</span></div>';
+  });
+  stage.innerHTML =
+    '<div class="sp-sum-top">🎉 全部 ' + p.levels.length + ' 关通关！</div>' +
+    '<div class="muted" style="font-size:13px;margin-bottom:12px">' + (p.from && p.from.label ? '「' + escHtml(p.from.label) + '」' : '') + '的 ' + p.points.length + ' 个薄弱知识点专项练习 · 共 ' + total + ' 题</div>' +
+    '<div class="stat-grid" style="margin:10px 0 14px">' +
+      '<div class="stat ok"><div class="num">' + c.ok + '</div><div class="lbl">一次做对</div></div>' +
+      '<div class="stat"><div class="num" style="color:var(--warn)">' + c.hint + '</div><div class="lbl">提示后做对</div></div>' +
+      '<div class="stat"><div class="num" style="color:var(--muted)">' + c.guided + '</div><div class="lbl">看解析学会</div></div>' +
+      '<div class="stat"><div class="num">' + (hist.length || 1) + '</div><div class="lbl">累计练习次数</div></div>' +
+    '</div>' +
+    (hist.length ? '<div class="sp-hist"><div class="sp-hist-title">练习记录（最近 ' + Math.min(5, hist.length) + ' 次）</div>' + histHtml + '</div>' : '') +
+    '<div class="sp-hist-title" style="margin-top:14px">各薄弱点本遍表现</div>' +
+    '<div class="sp-pt-list">' + ptsHtml + '</div>' +
+    '<div class="sp-actions" style="margin-top:16px">' +
+      '<button class="btn btn-primary" id="spAgainBtn">再练一遍</button>' +
+      '<button class="btn btn-ghost" id="spSumHomeBtn">回到首页</button>' +
+    '</div>';
+  const again = document.getElementById('spAgainBtn');
+  if(again) again.addEventListener('click', restartSpecial);
+  const hb = document.getElementById('spSumHomeBtn');
+  if(hb) hb.addEventListener('click', function(){ renderStart(); });
+  typesetInBatches([stage]);
+}
+
+/* ---- 组卷素材：本地题库兜底 / 难度阶梯 ---- */
+function spLevelMeta(perPoint){
+  if(perPoint >= 3){
+    return [
+      { name: '第 1 关 · 入门引导', desc: '最基础的一步题：照着定义或公式就能做，先建立手感。不会可以看提示再试一次。' },
+      { name: '第 2 关 · 方法巩固', desc: '同一知识点换个角度再练一道，难度略升，确认方法真的会用。' },
+      { name: '第 3 关 · 变式挑战', desc: '综合一点的小变式，检验是不是真的学会了。' }
+    ];
+  }
+  return [
+    { name: '第 1 关 · 入门引导', desc: '最基础的一步题：照着定义或公式就能做，先建立手感。不会可以看提示再试一次。' },
+    { name: '第 2 关 · 巩固提升', desc: '同一知识点换个角度再练一道，难度略升，确认方法真的会用。' }
+  ];
+}
+function spBankPool(pt){
+  const out = [], seen = {};
+  const pushQ = function(q){
+    if(!q || !q.q || seen[q.q]) return;
+    seen[q.q] = 1;
+    out.push(q);
+  };
+  if(LAST_RESULT && Array.isArray(LAST_RESULT.results)){
+    LAST_RESULT.results.forEach(function(r){
+      if(!r.correct && r.q && r.q.chapter === pt.chapter && r.q.point === pt.point) pushQ(r.q);
+    });
+  }
+  POINTS.forEach(function(p){
+    if(p.chapter === pt.chapter && p.point === pt.point) p.questions.forEach(pushQ);
+  });
+  if(!out.length){
+    POINTS.forEach(function(p){
+      if(p.point === pt.point) p.questions.forEach(pushQ);
+    });
+  }
+  return out;
+}
+function spBankQuestionAt(pt, stage){
+  const pool = spBankPool(pt);
+  const q = pool.length ? pool[stage % pool.length] : null;
+  if(q){
+    let hint;
+    if(stage === 0) hint = '先回忆这个知识点的解题思路：' + (pt.tip || '对照定义与公式，找出已知量和要求的量。');
+    else hint = '还是「' + pt.point + '」：' + (pt.tip || '把上一题的方法再用一遍，注意题目条件有没有变化。');
+    return {
+      q: q.q,
+      opts: (q.opts && q.opts.length) ? q.opts.slice() : null,
+      ans: q.ans,
+      hint: hint,
+      explain: q.explain || ''
+    };
+  }
+  return {
+    q: '关于「' + pt.point + '」，下列学习做法最正确的是？',
+    opts: ['先弄清定义与基本公式，再做基础题巩固', '完全不用看条件，直接套结论', '只背答案不推导', '跳过基础直接做压轴题'],
+    ans: 0,
+    hint: '先回到这个知识点最核心的定义与公式。',
+    explain: pt.tip || '先掌握定义与基本公式，再循序渐进做题。'
+  };
+}
+
+/* ---- AI 出题：分批调用、严格 JSON、失败/缺题用本地题库补齐 ---- */
+function spBuildChunkPrompt(chunk, perPoint, reportText){
+  const r = LAST_RESULT || {};
+  const lines = [];
+  lines.push('你在为一位准备专升本高等数学考试的学生编写「薄弱知识点专项闯关练习」。下面给出本次测评中他没有完全掌握的知识点，请为每个知识点编写循序渐进、由易到难的引导式单选题。');
+  lines.push('学生本次测评：' + (r.label || '') + '，正确率 ' + (r.pct == null ? '?' : r.pct + '%') + '，已掌握 ' + (r.mastered == null ? '?' : r.mastered) + ' / ' + ((r.kList && r.kList.length) || '?') + ' 个知识点。');
+  if(reportText){
+    lines.push('');
+    lines.push('【此前生成的诊断报告摘录】');
+    lines.push(reportText);
+  }
+  lines.push('');
+  lines.push('【本批要出题的知识点（只处理这些 pid）】');
+  chunk.forEach(function(it){
+    lines.push('- pid=' + it.pid + '｜' + it.chapter + ' · ' + it.point + '（本次答对 ' + it.right + '/' + it.total + '）｜解题思路：' + (it.tip || '无'));
+  });
+  lines.push('');
+  lines.push('【出题要求】');
+  lines.push('1. 对每个 pid 各出 ' + perPoint + ' 道题，必须按“由易到难”排列：第 1 题是入门引导题（只考最基础的定义、公式或一步计算，让学生能做对、建立信心）；后面的题逐步加深，但都不要超出专升本高数考纲，也不要过于复杂。');
+  lines.push('2. 全部出四选一单选题：opts 恰好 4 个简短选项且互不相同，ans 是正确选项的下标（0~3 的整数）。干扰项要有迷惑性但不要离谱。');
+  lines.push('3. 每题给 hint：一句引导提示，告诉学生该往哪个方向想、用哪个公式，但不要直接说出答案。');
+  lines.push('4. 每题给 explain：简明解析步骤（2~4 句），点明关键步骤和易错点。');
+  lines.push('5. 数学公式统一用 $...$ 包裹的 LaTeX（例如 $f(x)=x^2$、$\\lim_{x\\to 0}\\frac{\\sin x}{x}=1$），文字用简体中文，不要在选项里混入 Markdown 标记。');
+  lines.push('6. 只输出一个 JSON 数组，不要 Markdown 代码块围栏，不要任何多余解释。数组每个元素格式为：');
+  lines.push('{"pid": 数字, "q": "题干", "opts": ["选项A","选项B","选项C","选项D"], "ans": 0, "hint": "引导提示", "explain": "解析"}');
+  lines.push('每个 pid 恰好 ' + perPoint + ' 个元素，且按由易到难顺序排列。');
+  return lines.join('\n');
+}
+function spParseJsonArray(text){
+  let s = String(text == null ? '' : text).trim();
+  s = s.replace(/^```(?:json|JSON)?\s*/, '').replace(/\s*```$/, '');
+  const a = s.indexOf('['), b = s.lastIndexOf(']');
+  if(a < 0 || b <= a) return null;
+  const body = s.slice(a, b + 1);
+  try{
+    const v = JSON.parse(body);
+    return Array.isArray(v) ? v : null;
+  }catch(e){}
+  try{
+    const v = JSON.parse(body.replace(/,\s*([\]}])/g, '$1'));
+    return Array.isArray(v) ? v : null;
+  }catch(e){}
+  return null;
+}
+function spNormalizeAiQ(item){
+  if(!item || typeof item !== 'object') return null;
+  const q = String(item.q == null ? '' : item.q).trim();
+  if(!q) return null;
+  const opts = Array.isArray(item.opts) ? item.opts.map(function(x){ return String(x == null ? '' : x).trim(); }).filter(function(x){ return !!x; }) : [];
+  if(opts.length < 2 || opts.length > 6) return null;
+  let ans = item.ans;
+  if(typeof ans === 'string'){
+    const t = ans.trim();
+    if(/^[A-Fa-f]$/.test(t)) ans = t.toUpperCase().charCodeAt(0) - 65;
+    else ans = Number(t);
+  }
+  ans = Number(ans);
+  if(!isFinite(ans) || Math.floor(ans) !== ans || ans < 0 || ans >= opts.length) return null;
+  return {
+    q: q, opts: opts, ans: ans,
+    hint: String(item.hint == null ? '' : item.hint).trim(),
+    explain: String(item.explain == null ? '' : item.explain).trim()
+  };
+}
+async function spRequestChunkAi(chunk, perPoint, reportText){
+  const prompt = spBuildChunkPrompt(chunk, perPoint, reportText);
+  const content = await callAiApi([
+    { role: 'system', content: '你是专升本高等数学命题老师，严格只输出合法 JSON 数组，不要 Markdown 代码块，不要额外解释。' },
+    { role: 'user', content: prompt }
+  ], 0.4);
+  const arr = spParseJsonArray(content);
+  if(!arr) throw new Error('AI 返回格式无法解析');
+  const out = {};
+  chunk.forEach(function(it){ out[it.pid] = []; });
+  arr.forEach(function(item){
+    if(!item || typeof item !== 'object') return;
+    const pid = (typeof item.pid === 'number') ? item.pid : parseInt(item.pid, 10);
+    if(!(pid in out)) return;
+    if(out[pid].length >= perPoint) return;
+    const nq = spNormalizeAiQ(item);
+    if(!nq) return;
+    // 同一知识点内不要出现完全一样的题干
+    if(out[pid].some(function(x){ return x.q === nq.q; })) return;
+    out[pid].push(nq);
+  });
+  let any = 0;
+  Object.keys(out).forEach(function(k){ if(out[k].length) any++; });
+  if(!any) throw new Error('AI 返回的题目为空');
+  return out;
+}
+
+function confirmOverwriteSpecial(){
+  const old = loadSpecialPaper();
+  if(!old) return true;
+  return confirm('本机已保存一份专项闯关卷（' + old.points.length + ' 个薄弱知识点 · ' + spTotalQ(old) + ' 题）。\n重新生成会覆盖它和它的练习进度，确定继续吗？');
+}
+
+/* 用 AI 生成：所有薄弱点放进同一份闯关卷，失败/缺题自动用本地题库补齐 */
+async function makeSpecialPaperAI(){
+  if(SP_BUSY) return;
+  if(!LAST_RESULT){ alert('请先完成一次测评。'); return; }
+  const pts = spWeakPoints();
+  if(!pts.length){ alert('本次没有薄弱知识点——全部已掌握，不需要专项练习 🎉'); return; }
+  const status = document.getElementById('specialStatus');
+  const makeBtn = document.getElementById('btnMakeSpecial');
+  const fbBtn = document.getElementById('btnMakeFallback');
+  const openBtn = document.getElementById('btnOpenSpecial');
+  const barWrap = document.getElementById('spGenBarWrap');
+  const bar = document.getElementById('spGenBar');
+  const cfg = currentAiCfg();
+  if(!cfg.base || !cfg.key || !cfg.key.trim()){
+    if(status) status.innerHTML = '还没有配置 API Key，暂时无法让 AI 出题。可以直接点「用本地题库生成」做一份引导式闯关卷，或点右下角 🤖 配置好 Key 后再生成。';
+    if(fbBtn) fbBtn.classList.remove('hidden');
+    if(openBtn && loadSpecialPaper()) openBtn.classList.remove('hidden');
+    return;
+  }
+  if(!confirmOverwriteSpecial()) return;
+
+  SP_BUSY = true;
+  if(makeBtn){ makeBtn.disabled = true; makeBtn.textContent = 'AI 出题中…'; }
+  if(fbBtn) fbBtn.classList.add('hidden');
+  if(openBtn) openBtn.classList.add('hidden');
+  if(barWrap) barWrap.classList.remove('hidden');
+  if(bar) bar.style.width = '4%';
+  if(status) status.textContent = '正在准备出题…';
+
+  const perPoint = pts.length <= 8 ? 3 : 2;
+  const meta = spLevelMeta(perPoint);
+  const CHUNK = 6;
+  const totalChunks = Math.ceil(pts.length / CHUNK);
+  const reportText = (AI_REPORT_MD || '').slice(0, 2200);
+  const collected = {};
+  pts.forEach(function(_, i){ collected[i] = []; });
+  let aiPts = 0, fallbackPts = 0, partialPts = 0;
+  try{
+    for(let start = 0; start < pts.length; start += CHUNK){
+      const chunk = [];
+      for(let k = start; k < Math.min(pts.length, start + CHUNK); k++){
+        chunk.push({ pid: k, chapter: pts[k].chapter, point: pts[k].point, tip: pts[k].tip, right: pts[k].right, total: pts[k].total });
+      }
+      const chunkNo = Math.floor(start / CHUNK) + 1;
+      if(status) status.textContent = 'AI 正在为第 ' + (start + 1) + '–' + Math.min(pts.length, start + CHUNK) + ' 个薄弱知识点出题（第 ' + chunkNo + ' / ' + totalChunks + ' 批）…';
+      let got = null;
+      for(let attempt = 0; attempt < 2 && !got; attempt++){
+        try{ got = await spRequestChunkAi(chunk, perPoint, reportText); }
+        catch(e){ got = null; }
+      }
+      chunk.forEach(function(it){
+        const arr = got ? (got[it.pid] || []) : [];
+        if(arr.length === 0){
+          fallbackPts++;
+          collected[it.pid] = [];
+          for(let li = 0; li < perPoint; li++) collected[it.pid].push(spBankQuestionAt(it, li));
+        }else{
+          if(arr.length < perPoint) partialPts++;
+          aiPts++;
+          for(let li = arr.length; li < perPoint; li++) arr.push(spBankQuestionAt(it, li));
+          collected[it.pid] = arr.slice(0, perPoint);
+        }
+      });
+      if(bar) bar.style.width = Math.max(4, Math.round(chunkNo / totalChunks * 100)) + '%';
+    }
+
+    const levels = meta.map(function(m){ return { name: m.name, desc: m.desc, qs: [] }; });
+    pts.forEach(function(pt, pid){
+      for(let li = 0; li < perPoint; li++){
+        const sq = collected[pid][li];
+        levels[li].qs.push({
+          id: 'L' + li + 'P' + pid, pid: pid,
+          chapter: pt.chapter, point: pt.point, tip: pt.tip || '',
+          q: sq.q, opts: sq.opts || null, ans: sq.ans,
+          hint: sq.hint || ('先回忆这个知识点的思路：' + (pt.tip || '从定义和公式出发。')),
+          explain: sq.explain || ''
+        });
+      }
+    });
+    const paper = {
+      ver: 1,
+      id: 'sp' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      createdAt: Date.now(),
+      source: (aiPts === 0) ? 'bank' : ((fallbackPts || partialPts) ? 'mixed' : 'ai'),
+      from: { label: LAST_RESULT.label || '', pct: LAST_RESULT.pct, mastered: LAST_RESULT.mastered, weak: pts.length },
+      points: pts.map(function(pt){ return { chapter: pt.chapter, point: pt.point, tip: pt.tip || '' }; }),
+      perPoint: perPoint,
+      levels: levels,
+      fallbackCount: fallbackPts + partialPts
+    };
+    if(!saveSpecialPaper(paper)){
+      if(status) status.textContent = '保存失败：浏览器本地存储空间不足，请清理后重试。';
+      if(fbBtn) fbBtn.classList.remove('hidden');
+      return;
+    }
+    try{ localStorage.removeItem(SPECIAL_PROG_KEY); }catch(e){}
+    SP_PAPER = paper; SP_PROG = null;
+    const totalQn = spTotalQ(paper);
+    if(status){
+      status.innerHTML = '✅ 已生成并保存到本机：<b>' + pts.length + '</b> 个薄弱知识点 · <b>' + totalQn + '</b> 题 · <b>' + levels.length + '</b> 关' +
+        ((fallbackPts || partialPts) ? '（其中 ' + (fallbackPts + partialPts) + ' 个知识点由本地题库补齐）' : '') +
+        '。可反复练习，刷新/关掉网页后仍保留。';
+    }
+    if(openBtn){ openBtn.classList.remove('hidden'); openBtn.textContent = '🚀 开始闯关（' + pts.length + ' 个知识点）'; }
+    renderSpecialHomeCard();
+  }catch(e){
+    if(status) status.textContent = '生成失败：' + (e && e.message ? e.message : e);
+    if(fbBtn){
+      fbBtn.classList.remove('hidden');
+      fbBtn.textContent = '生成失败，用本地题库生成';
+    }
+  }finally{
+    SP_BUSY = false;
+    if(makeBtn){ makeBtn.disabled = false; makeBtn.textContent = '生成薄弱点专项闯关卷'; }
+  }
+}
+
+/* 本地题库兜底生成（无需 API）：同样按关卡由易到难，带思路提示与解析 */
+function makeSpecialPaperBank(){
+  if(SP_BUSY) return;
+  if(!LAST_RESULT){ alert('请先完成一次测评。'); return; }
+  const pts = spWeakPoints();
+  if(!pts.length){ alert('本次没有薄弱知识点——全部已掌握，不需要专项练习 🎉'); return; }
+  if(!confirmOverwriteSpecial()) return;
+  const perPoint = pts.length <= 8 ? 3 : 2;
+  const meta = spLevelMeta(perPoint);
+  const levels = meta.map(function(m){ return { name: m.name, desc: m.desc, qs: [] }; });
+  pts.forEach(function(pt, pid){
+    for(let li = 0; li < perPoint; li++){
+      const sq = spBankQuestionAt(pt, li);
+      levels[li].qs.push({
+        id: 'L' + li + 'P' + pid, pid: pid,
+        chapter: pt.chapter, point: pt.point, tip: pt.tip || '',
+        q: sq.q, opts: sq.opts || null, ans: sq.ans,
+        hint: sq.hint || '', explain: sq.explain || ''
+      });
+    }
+  });
+  const paper = {
+    ver: 1,
+    id: 'sp' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    createdAt: Date.now(),
+    source: 'bank',
+    from: { label: LAST_RESULT.label || '', pct: LAST_RESULT.pct, mastered: LAST_RESULT.mastered, weak: pts.length },
+    points: pts.map(function(pt){ return { chapter: pt.chapter, point: pt.point, tip: pt.tip || '' }; }),
+    perPoint: perPoint,
+    levels: levels
+  };
+  if(!saveSpecialPaper(paper)) return;
+  try{ localStorage.removeItem(SPECIAL_PROG_KEY); }catch(e){}
+  SP_PAPER = paper; SP_PROG = null;
+  const status = document.getElementById('specialStatus');
+  const openBtn = document.getElementById('btnOpenSpecial');
+  const fbBtn = document.getElementById('btnMakeFallback');
+  const barWrap = document.getElementById('spGenBarWrap');
+  if(barWrap) barWrap.classList.add('hidden');
+  if(fbBtn) fbBtn.classList.add('hidden');
+  if(status){
+    status.innerHTML = '✅ 已用本地题库生成并保存到本机：<b>' + pts.length + '</b> 个薄弱知识点 · <b>' + spTotalQ(paper) + '</b> 题 · <b>' + levels.length + '</b> 关（每题带思路提示与解析，答错可看提示再试一次）。';
+  }
+  if(openBtn){ openBtn.classList.remove('hidden'); openBtn.textContent = '🚀 开始闯关（' + pts.length + ' 个知识点）'; }
+  renderSpecialHomeCard();
+}
+
+function initSpecialMakePanel(){
+  if(SP_BUSY) return;
+  const status = document.getElementById('specialStatus');
+  const openBtn = document.getElementById('btnOpenSpecial');
+  const fbBtn = document.getElementById('btnMakeFallback');
+  const barWrap = document.getElementById('spGenBarWrap');
+  const makeBtn = document.getElementById('btnMakeSpecial');
+  if(!status) return;
+  if(barWrap) barWrap.classList.add('hidden');
+  if(fbBtn) fbBtn.classList.add('hidden');
+  if(makeBtn){ makeBtn.disabled = false; makeBtn.textContent = '生成薄弱点专项闯关卷'; }
+  const paper = loadSpecialPaper();
+  if(paper){
+    const g = loadSpecialProg(paper);
+    if(openBtn){
+      openBtn.classList.remove('hidden');
+      openBtn.textContent = g.finished ? '查看已保存的闯关卷（可再练一遍）' : '打开已保存的闯关卷（' + paper.points.length + ' 个知识点）';
+    }
+    status.innerHTML = '本机已有保存的闯关卷：<b>' + paper.points.length + '</b> 个薄弱知识点 · <b>' + spTotalQ(paper) + '</b> 题 · <b>' + paper.levels.length + '</b> 关' +
+      (g.finished ? '（已完成 ' + ((g.history || []).length || 1) + ' 次练习）' : '') + '。重新生成会覆盖旧卷与它的练习进度。';
+  }else{
+    if(openBtn) openBtn.classList.add('hidden');
+    status.textContent = '还没生成过：点上方按钮按本次薄弱知识点出卷（先易后难、逐关解锁）。';
+  }
+}
+
 /* ============ 事件 ============ */
 function startNewPaper(){
   const sel = document.getElementById('paperMode');
@@ -4381,6 +5326,9 @@ document.getElementById('btnAgain').addEventListener('click', ()=>{
   startNewPaper();
 });
 document.getElementById('btnAiGen').addEventListener('click', generateAiReport);
+document.getElementById('btnMakeSpecial').addEventListener('click', makeSpecialPaperAI);
+document.getElementById('btnMakeFallback').addEventListener('click', makeSpecialPaperBank);
+document.getElementById('btnOpenSpecial').addEventListener('click', function(){ openSpecial(); });
 
 /* ============ 演草本 ============ */
 (function(){
