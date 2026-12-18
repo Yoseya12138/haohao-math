@@ -134,6 +134,37 @@ td .tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px
 .ai-report li{margin-bottom:5px}
 .ai-report strong{color:var(--accent2)}
 .ai-report .hint-box{background:var(--panel2);border-left:3px solid var(--accent);border-radius:8px;padding:12px 14px;margin:10px 0}
+.ai-report-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.ai-report-head h2{flex:none;margin-right:10px}
+.ai-actions{display:flex;flex-wrap:wrap}
+.ai-actions .btn{font-size:12.5px;padding:6px 12px;margin:0 6px 6px 0}
+.ai-chat{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.ai-chat-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ai-chat-title{font-size:14px;font-weight:700;color:var(--accent2)}
+.ai-chat-head .btn{font-size:12px;padding:5px 11px}
+.ai-msgs{display:flex;flex-direction:column;max-height:520px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px}
+.ai-msgs > *{margin-bottom:10px;flex:none}
+.ai-msgs > *:last-child{margin-bottom:0}
+.ai-chat-empty{font-size:12.5px;color:var(--muted);background:var(--panel2);border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+.ai-msg{max-width:94%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.7;word-break:break-word;overflow-wrap:anywhere}
+.ai-msg.user{align-self:flex-end;background:rgba(79,140,255,.14);border:1px solid rgba(79,140,255,.38);color:var(--txt)}
+.ai-msg.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
+.ai-msg-label{font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.ai-msg.user .ai-msg-label{text-align:right}
+.ai-msg.bot p{margin-bottom:7px;color:var(--txt)}
+.ai-msg.bot p:last-child{margin-bottom:0}
+.ai-msg.bot h3{font-size:14px;margin:10px 0 6px;color:var(--accent2)}
+.ai-msg.bot ul,.ai-msg.bot ol{margin:4px 0 8px 18px;color:var(--txt)}
+.ai-msg.bot li{margin-bottom:3px}
+.ai-msg.bot strong{color:var(--accent2)}
+.ai-msg.bot code{background:rgba(127,127,127,.18);padding:1px 5px;border-radius:4px;font-size:12.5px}
+.ai-msg svg{max-width:100%;height:auto}
+.ai-chat-typing{font-size:12.5px;color:var(--muted);padding:2px 4px}
+.ai-chat-err{margin-top:8px;font-size:12.5px;color:var(--bad);background:rgba(224,92,92,.12);border:1px solid rgba(224,92,92,.35);border-radius:8px;padding:8px 10px;word-break:break-word}
+.ai-chat-input{display:flex;align-items:flex-end;margin-top:10px}
+.ai-chat-input textarea{flex:1;min-width:0;min-height:46px;max-height:140px;resize:none;font-size:16px;line-height:1.5;padding:10px 12px;margin-right:8px;border-radius:10px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);font-family:inherit;outline:none;display:block}
+.ai-chat-input textarea:focus{border-color:var(--accent)}
+.ai-chat-input .btn{padding:11px 18px;white-space:nowrap;flex:none}
 .center{text-align:center;padding:40px 20px}
 .center .big{font-size:20px;font-weight:700;margin-bottom:8px}
 .note{font-size:12px;color:var(--muted);margin-top:6px}
@@ -3186,6 +3217,12 @@ function renderQuiz(){
     '共 ' + papers.length + ' 题（' + (state.label || '') + '）· 每个知识点 ' + QUESTIONS_PER_POINT + ' 题 · 无序排列 · 盲做';
   const list = document.getElementById('questionList');
   list.innerHTML = '';
+  // 进入新一套答题时，释放上一次结果页残留的 DOM / MathJax SVG（报告与追问记录仍保存在 localStorage，可恢复）
+  try{
+    const _rs = document.getElementById('resultSummary'); if(_rs) _rs.innerHTML = '';
+    const _rb = document.getElementById('resultBreakdown'); if(_rb) _rb.innerHTML = '';
+    const _ar = document.getElementById('aiReport'); if(_ar){ _ar.innerHTML = ''; _ar.classList.add('hidden'); }
+  }catch(e){}
   papers.forEach((q, pos)=>{
     if(!q) return;
     const el = document.createElement('div');
@@ -3433,7 +3470,7 @@ function renderResult(){
   }
 
   // 保存给 AI 用
-  LAST_RESULT = { results, kList, total: results.length, correct, wrong, pct, mastered, weak, partial,
+  LAST_RESULT = { id: state.histId || cur.id || '', results, kList, total: results.length, correct, wrong, pct, mastered, weak, partial,
     masterPct, compare: cmp, legacy: !!legacyPrev, history: histAll.slice(-6), label: state.label, setId: state.setId,
     elapsed: elapsed, firstAt: state.firstAt.slice(), changes: state.changes.slice(),
     order: state.order.slice() };
@@ -3525,8 +3562,8 @@ function renderResult(){
   tableHtml += '</tbody></table>';
   document.getElementById('resultBreakdown').innerHTML = tableHtml;
 
-  // 逐题解析（220 题太长，支持「只看错题」筛选）
-  const cardHtmls = results.map((r, i)=>{
+  // 逐题解析：按需生成 + 分页懒渲染（减少 DOM/SVG 常驻，切换「只看错题」不卡）
+  function ansCardHtml(r, i){
     const keys = ['A','B','C','D','E','F'];
     let yourStr, correctStr;
     if(r.q.opts && r.q.opts.length){
@@ -3544,7 +3581,7 @@ function renderResult(){
       '<div class="ans-block">你的答案：'+yourStr+'　·　正确答案：'+correctStr+'<br>'+wrapMath(toMath(r.q.explain))+'</div>'+
       '<div style="margin-top:8px"><span class="knowledge-hint">知识点：'+r.q.point+'</span></div>'+
     '</div>';
-  });
+  }
   const wrongCount = results.filter(r=>!r.correct).length;
   document.getElementById('resultBreakdown').innerHTML +=
     '<h2 style="font-size:16px;margin:20px 0 10px">逐题答案与解析</h2>'+
@@ -3552,34 +3589,72 @@ function renderResult(){
       '<button class="btn btn-ghost btn-sm on" id="ansAll">全部 '+results.length+' 题</button>'+
       '<button class="btn btn-ghost btn-sm" id="ansWrong">只看错题 '+wrongCount+' 题</button>'+
     '</div>'+
-    '<div id="ansList"></div>';
+    '<div id="ansList"></div>'+
+    '<div id="ansMoreWrap" class="center" style="padding:12px 0 4px"></div>';
 
   state.submitted = true;
   state.finishedAt = state.finishedAt || Date.now();
   saveState();
   show('resultView');
+  // 交卷后释放答题页 220 张题卡的 DOM 与已排版的 SVG，降低内存占用
+  try{ document.getElementById('questionList').innerHTML = ''; }catch(e){}
   initAiPanel();
   updatePill();
-  // 逐题卡片：默认全部，可切换只看错题
+  // 逐题卡片：默认「全部」，可切「只看错题」；每页只渲染并排版 15 题
+  const ANS_PAGE = 15;
+  let ansShown = 0, ansPool = [];
+  function appendAnsPage(){
+    const box = document.getElementById('ansList');
+    const more = document.getElementById('ansMoreWrap');
+    if(!box) return;
+    if(!ansPool.length){
+      box.innerHTML = '<div class="card" style="padding:16px">本次没有错题，全部正确 🎉</div>';
+      if(more) more.innerHTML = '';
+      return;
+    }
+    const from = ansShown;
+    const to = Math.min(ansPool.length, from + ANS_PAGE);
+    if(to <= from){ if(more) more.innerHTML = ''; return; }
+    let h = '';
+    for(let k = from; k < to; k++){ const it = ansPool[k]; h += ansCardHtml(it.r, it.i); }
+    const temp = document.createElement('div');
+    temp.innerHTML = h;
+    const nodes = Array.prototype.slice.call(temp.children);
+    if(from === 0) box.innerHTML = '';
+    nodes.forEach(n=>{ box.appendChild(n); });
+    ansShown = to;
+    typesetInBatches(nodes);
+    if(more){
+      if(ansShown < ansPool.length){
+        more.innerHTML = '<button class="btn btn-ghost" id="ansMore">再显示 '+Math.min(ANS_PAGE, ansPool.length - ansShown)+' 题（已显示 '+ansShown+' / '+ansPool.length+'）</button>';
+        const b = document.getElementById('ansMore');
+        if(b) b.addEventListener('click', appendAnsPage);
+      }else{
+        more.innerHTML = '<div class="muted" style="font-size:12.5px">已显示全部 '+ansPool.length+' 题</div>';
+      }
+    }
+  }
   function paintAns(onlyWrong){
     const box = document.getElementById('ansList');
-    if(!box) return;
-    const arr = [];
-    results.forEach((r, i)=>{ if(!onlyWrong || !r.correct) arr.push(cardHtmls[i]); });
-    box.innerHTML = arr.length ? arr.join('') :
-      '<div class="card" style="padding:16px">本次没有错题，全部正确 🎉</div>';
+    const more = document.getElementById('ansMoreWrap');
+    // 先清空旧卡片，释放旧 DOM 与 MathJax SVG
+    if(box) box.innerHTML = '';
+    if(more) more.innerHTML = '';
+    ansPool = [];
+    results.forEach((r, i)=>{ if(!onlyWrong || !r.correct) ansPool.push({ r: r, i: i }); });
+    ansShown = 0;
     const bAll = document.getElementById('ansAll');
     const bWrong = document.getElementById('ansWrong');
     if(bAll) bAll.classList[onlyWrong ? 'remove' : 'add']('on');
     if(bWrong) bWrong.classList[onlyWrong ? 'add' : 'remove']('on');
-    typesetInBatches(box.querySelectorAll('.card'));
+    appendAnsPage();
   }
   const bAll = document.getElementById('ansAll');
   const bWrong = document.getElementById('ansWrong');
   if(bAll) bAll.addEventListener('click', ()=>paintAns(false));
   if(bWrong) bWrong.addEventListener('click', ()=>paintAns(true));
 
-  // 分批排版：概览先排版，逐题卡片由 paintAns 内部批量排版
+  // 概览先排版，逐题卡片由 appendAnsPage 逐页排版
   typesetInBatches([document.getElementById('resultSummary')]);
   paintAns(false);
 }
@@ -3587,6 +3662,14 @@ function renderResult(){
 /* ============ AI 分析模块 ============ */
 let LAST_RESULT = null;
 const AI_STORAGE_KEY = 'zbks_math_ai_cfg_v2';
+const AI_SESSION_KEY = 'zbks_math_ai_session_v1';
+const AI_SYSTEM_PROMPT = '你是专业的专升本高数辅导老师，输出用简体中文，Markdown 格式。';
+const AI_FOLLOWUP_SYSTEM = AI_SYSTEM_PROMPT + ' 你已根据这位学生的整套测评数据写过一份分析报告，现在学生在继续追问：请结合报告和原始数据直接回答，必要时补充例子、步骤或同类练习题；回答简洁、可执行，不要整篇重复报告。';
+const AI_CHAT_EMPTY_HTML = '<div class="ai-chat-empty">对报告有疑问？可以直接在下面继续问 AI，例如「把第 5 条再展开讲讲」「给我出 3 道同类题练手」。</div>';
+let AI_REPORT_MD = '';
+let AI_CHAT = [];
+let AI_REPORT_ID = '';
+let AI_SENDING = false;
 
 function loadAiCfg(){
   try{ const r = localStorage.getItem(AI_STORAGE_KEY); return r?JSON.parse(r):{}; }catch(e){ return {}; }
@@ -3600,9 +3683,13 @@ function initAiPanel(){
   document.getElementById('aiBase').value = cfg.base || 'https://api.deepseek.com/v1';
   document.getElementById('aiModel').value = cfg.model || 'deepseek-chat';
   document.getElementById('aiKey').value = cfg.key || '';
-  document.getElementById('aiReport').classList.add('hidden');
+  const rep = document.getElementById('aiReport');
+  rep.classList.add('hidden');
+  rep.innerHTML = '';
   document.getElementById('aiLoading').classList.add('hidden');
   document.getElementById('aiConfig').classList.remove('hidden');
+  // 本次结果若之前生成过报告，恢复报告与追问记录
+  restoreAiSession();
 }
 
 /* 由答题时间戳还原「作答行为」，供 AI 做过程性分析 */
@@ -3721,6 +3808,47 @@ function buildAiPrompt(){
   return lines.join('\n');
 }
 
+function currentAiCfg(){
+  const saved = loadAiCfg();
+  const b = document.getElementById('aiBase'), m = document.getElementById('aiModel'), k = document.getElementById('aiKey');
+  return {
+    base: ((b && b.value.trim()) || saved.base || 'https://api.deepseek.com/v1'),
+    model: ((m && m.value.trim()) || saved.model || 'deepseek-chat'),
+    key: ((k && k.value.trim()) || saved.key || '')
+  };
+}
+
+async function callAiApi(messages, temperature){
+  const cfg = currentAiCfg();
+  if(!cfg.base || !cfg.key) throw new Error('请先填写 API 地址和 API Key');
+  const endpoint = cfg.base.replace(/\/+$/,'') + '/chat/completions';
+  let ctrl = null;
+  try{ if(typeof AbortController !== 'undefined') ctrl = new AbortController(); }catch(e){ ctrl = null; }
+  let timer = null;
+  if(ctrl) timer = setTimeout(()=>{ try{ ctrl.abort(); }catch(e){} }, 120000);
+  try{
+    const resp = await fetch(endpoint, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+cfg.key },
+      body: JSON.stringify({ model: cfg.model, messages: messages, temperature: temperature }),
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if(!resp.ok){
+      const errText = await resp.text();
+      throw new Error('接口返回 '+resp.status+'：'+String(errText).slice(0,200));
+    }
+    const data = await resp.json();
+    const content = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
+    if(!content) throw new Error('接口未返回有效内容。');
+    return content;
+  }catch(e){
+    if(e && e.name === 'AbortError') throw new Error('请求超时（120 秒），请稍后重试。');
+    throw e;
+  }finally{
+    if(timer) clearTimeout(timer);
+  }
+}
+
 async function generateAiReport(){
   const base = document.getElementById('aiBase').value.trim();
   const model = document.getElementById('aiModel').value.trim();
@@ -3739,23 +3867,10 @@ async function generateAiReport(){
   document.getElementById('aiReport').classList.add('hidden');
 
   try{
-    const endpoint = base.replace(/\/+$/,'') + '/chat/completions';
-    const resp = await fetch(endpoint, {
-      method:'POST',
-      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+key },
-      body: JSON.stringify({
-        model: model || 'gpt-4o-mini',
-        messages:[ { role:'system', content:'你是专业的专升本高数辅导老师，输出用简体中文，Markdown 格式。' }, { role:'user', content: prompt } ],
-        temperature: 0.5
-      })
-    });
-    if(!resp.ok){
-      const errText = await resp.text();
-      throw new Error('接口返回 '+resp.status+'：'+errText.slice(0,200));
-    }
-    const data = await resp.json();
-    const content = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
-    if(!content){ throw new Error('接口未返回有效内容。'); }
+    const content = await callAiApi([
+      { role:'system', content: AI_SYSTEM_PROMPT },
+      { role:'user', content: prompt }
+    ], 0.5);
     renderAiReport(content);
   }catch(e){
     document.getElementById('aiConfig').classList.remove('hidden');
@@ -3767,14 +3882,399 @@ async function generateAiReport(){
 }
 
 function renderAiReport(md){
+  AI_REPORT_ID = (LAST_RESULT && LAST_RESULT.id) ? LAST_RESULT.id : '';
+  AI_REPORT_MD = md || '';
+  AI_CHAT = [];
+  paintAiReport();
+  saveAiSession();
   const box = document.getElementById('aiReport');
+  if(box){
+    try{ box.scrollIntoView({ behavior:'smooth', block:'start' }); }
+    catch(e){ try{ box.scrollIntoView(); }catch(e2){} }
+  }
+}
+
+/* ---- 报告会话持久化（按本次结果 id 恢复报告与追问） ---- */
+function loadAiSession(){
+  try{
+    const s = JSON.parse(localStorage.getItem(AI_SESSION_KEY) || 'null');
+    if(!s || typeof s !== 'object' || typeof s.md !== 'string' || !s.md) return null;
+    return s;
+  }catch(e){ return null; }
+}
+function saveAiSession(){
+  if(!AI_REPORT_MD) return;
+  const pack = (msgs)=> JSON.stringify({ id: AI_REPORT_ID, md: AI_REPORT_MD, msgs: msgs, ts: Date.now() });
+  try{
+    localStorage.setItem(AI_SESSION_KEY, pack(AI_CHAT.slice(-40)));
+  }catch(e){
+    try{ localStorage.setItem(AI_SESSION_KEY, pack(AI_CHAT.slice(-8))); }catch(e2){}
+  }
+}
+function restoreAiSession(){
+  if(!LAST_RESULT || !LAST_RESULT.id) return;
+  const s = loadAiSession();
+  if(!s || s.id !== LAST_RESULT.id || !s.md) return;
+  AI_REPORT_ID = s.id;
+  AI_REPORT_MD = s.md;
+  AI_CHAT = Array.isArray(s.msgs)
+    ? s.msgs.filter(m=> m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content)
+    : [];
+  paintAiReport();
+  document.getElementById('aiConfig').classList.add('hidden');
+}
+
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function chatMsgHtml(m){
+  if(m.role === 'user'){
+    return '<div class="ai-msg-label">我</div>'+escHtml(m.content).replace(/\r?\n/g,'<br>');
+  }
+  return '<div class="ai-msg-label">AI 老师</div><div class="ai-msg-body">'+mdToHtml(m.content)+'</div>';
+}
+
+function paintAiReport(){
+  const box = document.getElementById('aiReport');
+  if(!box) return;
   box.classList.remove('hidden');
   document.getElementById('aiLoading').classList.add('hidden');
-  box.innerHTML = '<h2 style="font-size:15px;margin-bottom:10px;color:var(--accent2)">📋 AI 分析报告</h2><div class="ai-report">'+mdToHtml(md)+'</div>';
-  try{ box.scrollIntoView({ behavior:'smooth', block:'start' }); }
-  catch(e){ try{ box.scrollIntoView(); }catch(e2){} }
-  // AI 报告里若含 LaTeX 公式，也交给 MathJax 排版
+  box.innerHTML =
+    '<div class="ai-report-head">'+
+      '<h2 style="font-size:15px;color:var(--accent2)">📋 AI 分析报告</h2>'+
+      '<div class="ai-actions">'+
+        '<button class="btn btn-ghost" id="aiCopy">复制</button>'+
+        '<button class="btn btn-ghost" id="aiExportMd">导出 Markdown</button>'+
+        '<button class="btn btn-ghost" id="aiExportDoc">导出 Word</button>'+
+        '<button class="btn btn-ghost" id="aiPrint">打印 / PDF</button>'+
+        '<button class="btn btn-ghost" id="aiRegen">重新生成</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="ai-report" id="aiReportBody">'+mdToHtml(AI_REPORT_MD)+'</div>'+
+    '<div class="ai-chat" id="aiChat">'+
+      '<div class="ai-chat-head">'+
+        '<span class="ai-chat-title">💬 继续追问 AI</span>'+
+        '<button class="btn btn-ghost" id="aiChatClear"'+(AI_CHAT.length ? '' : ' disabled')+'>清空追问</button>'+
+      '</div>'+
+      '<div class="ai-msgs" id="aiMsgs"></div>'+
+      '<div class="ai-chat-err hidden" id="aiChatErr"></div>'+
+      '<div class="ai-chat-input">'+
+        '<textarea id="aiChatInput" rows="1" placeholder="针对报告继续追问（Enter 发送，Shift+Enter 换行）"></textarea>'+
+        '<button class="btn btn-primary" id="aiChatSend">发送</button>'+
+      '</div>'+
+      '<div class="note">AI 会沿用本次的成绩数据与报告上下文作答；追问记录保存在本机浏览器，刷新后仍可继续。</div>'+
+    '</div>';
+
+  const msgsBox = document.getElementById('aiMsgs');
+  if(AI_CHAT.length){
+    let h = '';
+    AI_CHAT.forEach(m=>{ h += '<div class="ai-msg '+(m.role === 'user' ? 'user' : 'bot')+'">'+chatMsgHtml(m)+'</div>'; });
+    msgsBox.innerHTML = h;
+  }else{
+    msgsBox.innerHTML = AI_CHAT_EMPTY_HTML;
+  }
+
+  const on = (id, fn)=>{ const el = document.getElementById(id); if(el) el.addEventListener('click', fn); };
+  on('aiCopy', copyAiReport);
+  on('aiExportMd', exportAiMarkdown);
+  on('aiExportDoc', exportAiWord);
+  on('aiPrint', printAiReport);
+  on('aiRegen', ()=>{ if(AI_SENDING) return; if(!confirm('重新生成会覆盖当前报告并清空追问记录，确定吗？')) return; generateAiReport(); });
+  on('aiChatClear', clearAiChat);
+  on('aiChatSend', sendAiFollowup);
+
+  const ta = document.getElementById('aiChatInput');
+  if(ta){
+    ta.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229){
+        e.preventDefault();
+        sendAiFollowup();
+      }
+    });
+    ta.addEventListener('input', ()=>{
+      ta.style.height = 'auto';
+      ta.style.height = Math.min(140, ta.scrollHeight) + 'px';
+    });
+  }
+
   typesetInBatches([box]);
+  scrollChatBottom();
+}
+
+function scrollChatBottom(){
+  const box = document.getElementById('aiMsgs');
+  if(!box) return;
+  try{ box.scrollTop = box.scrollHeight; }catch(e){}
+}
+
+function appendChatMsg(role, content, needTypeset){
+  const box = document.getElementById('aiMsgs');
+  if(!box) return;
+  const empty = box.querySelector('.ai-chat-empty');
+  if(empty) empty.remove();
+  const d = document.createElement('div');
+  d.className = 'ai-msg ' + (role === 'user' ? 'user' : 'bot');
+  d.innerHTML = chatMsgHtml({ role: role, content: content });
+  box.appendChild(d);
+  if(needTypeset){
+    typesetInBatches([d]);
+    // 公式排版完成后高度会变化，再滚一次到底
+    setTimeout(scrollChatBottom, 400);
+  }
+  scrollChatBottom();
+  const clr = document.getElementById('aiChatClear');
+  if(clr) clr.disabled = false;
+}
+
+function appendChatTyping(){
+  const box = document.getElementById('aiMsgs');
+  if(!box) return null;
+  const d = document.createElement('div');
+  d.className = 'ai-chat-typing';
+  d.textContent = 'AI 老师正在思考…';
+  box.appendChild(d);
+  scrollChatBottom();
+  return d;
+}
+
+async function sendAiFollowup(){
+  if(AI_SENDING) return;
+  const input = document.getElementById('aiChatInput');
+  const sendBtn = document.getElementById('aiChatSend');
+  const errEl = document.getElementById('aiChatErr');
+  if(!input || !LAST_RESULT) return;
+  const text = input.value.trim();
+  if(!text){ try{ input.focus(); }catch(e){} return; }
+  if(!AI_REPORT_MD){ alert('请先生成 AI 分析报告。'); return; }
+  const cfg = currentAiCfg();
+  if(!cfg.key){ alert('请先配置 API Key（右下角 🤖 按钮）。'); return; }
+  if(errEl){ errEl.textContent = ''; errEl.classList.add('hidden'); }
+
+  AI_SENDING = true;
+  if(sendBtn){ sendBtn.disabled = true; sendBtn.textContent = '思考中…'; }
+  input.disabled = true;
+  input.value = '';
+  input.style.height = '';
+
+  AI_CHAT.push({ role:'user', content: text });
+  appendChatMsg('user', text, false);
+  const typing = appendChatTyping();
+
+  try{
+    const messages = [
+      { role:'system', content: AI_FOLLOWUP_SYSTEM },
+      { role:'user', content: buildAiPrompt() },
+      { role:'assistant', content: AI_REPORT_MD }
+    ].concat(AI_CHAT.map(m=>({ role: m.role, content: m.content })));
+    const reply = await callAiApi(messages, 0.5);
+    if(typing && typing.parentNode) typing.parentNode.removeChild(typing);
+    AI_CHAT.push({ role:'assistant', content: reply });
+    appendChatMsg('assistant', reply, true);
+    saveAiSession();
+  }catch(e){
+    if(typing && typing.parentNode) typing.parentNode.removeChild(typing);
+    // 回滚这条未成功的提问，把文字还给输入框，方便直接重试
+    if(AI_CHAT.length && AI_CHAT[AI_CHAT.length-1].role === 'user') AI_CHAT.pop();
+    const box = document.getElementById('aiMsgs');
+    if(box){
+      const last = box.lastElementChild;
+      if(last && last.classList && last.classList.contains('user')) box.removeChild(last);
+      if(!box.children.length) box.innerHTML = AI_CHAT_EMPTY_HTML;
+    }
+    input.value = text;
+    if(errEl){
+      errEl.textContent = '发送失败：'+(e && e.message ? e.message : e);
+      errEl.classList.remove('hidden');
+    }
+    scrollChatBottom();
+  }finally{
+    AI_SENDING = false;
+    if(sendBtn){ sendBtn.disabled = false; sendBtn.textContent = '发送'; }
+    input.disabled = false;
+    try{ input.focus(); }catch(e){}
+  }
+}
+
+function clearAiChat(){
+  if(AI_SENDING) return;
+  if(!AI_CHAT.length) return;
+  if(!confirm('清空全部追问记录？（报告本身会保留）')) return;
+  AI_CHAT = [];
+  saveAiSession();
+  const box = document.getElementById('aiMsgs');
+  if(box) box.innerHTML = AI_CHAT_EMPTY_HTML;
+  const errEl = document.getElementById('aiChatErr');
+  if(errEl){ errEl.textContent = ''; errEl.classList.add('hidden'); }
+  const clr = document.getElementById('aiChatClear');
+  if(clr) clr.disabled = true;
+}
+
+/* ---- 导出报告 ---- */
+function aiStamp(){
+  const d = new Date();
+  const p = n => (n < 10 ? '0' : '') + n;
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function aiReportMeta(){
+  const r = LAST_RESULT || {};
+  const parts = [];
+  if(r.label) parts.push(r.label);
+  if(typeof r.pct === 'number') parts.push('正确率 '+r.pct+'%');
+  if(typeof r.correct === 'number' && typeof r.total === 'number') parts.push('答对 '+r.correct+'/'+r.total+' 题');
+  parts.push('生成时间 '+aiStamp());
+  return parts.join('　·　');
+}
+function buildAiExportMarkdown(){
+  let out = '# AI 分析报告\n\n> ' + aiReportMeta() + '\n\n' + AI_REPORT_MD + '\n';
+  if(AI_CHAT.length){
+    out += '\n---\n\n## 追问对话\n\n';
+    AI_CHAT.forEach(m=>{
+      out += (m.role === 'user' ? '**我：** ' : '**AI 老师：** ') + m.content + '\n\n';
+    });
+  }
+  return out;
+}
+function buildAiExportHtml(){
+  let body = '<h1>AI 分析报告</h1><p class="meta">' + escHtml(aiReportMeta()) + '</p>';
+  body += '<div class="ai-report">' + mdToHtml(AI_REPORT_MD) + '</div>';
+  if(AI_CHAT.length){
+    body += '<h1 class="sec">追问对话</h1>';
+    AI_CHAT.forEach(m=>{
+      if(m.role === 'user'){
+        body += '<div class="q"><b>我：</b>' + escHtml(m.content).replace(/\r?\n/g,'<br>') + '</div>';
+      }else{
+        body += '<div class="a"><p class="who"><b>AI 老师：</b></p><div class="ai-report">' + mdToHtml(m.content) + '</div></div>';
+      }
+    });
+  }
+  const css =
+    'body{font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;color:#111;background:#fff;font-size:11pt;line-height:1.75;margin:0}' +
+    'h1{font-size:17pt;color:#1a4fa0;margin:0 0 6pt}' +
+    'h1.sec{margin-top:18pt;border-top:1px solid #ccc;padding-top:12pt}' +
+    '.meta{color:#666;font-size:9.5pt;margin:0 0 12pt}' +
+    '.ai-report p{color:#111;margin:0 0 6pt}' +
+    '.ai-report h3{font-size:12.5pt;color:#1a4fa0;margin:12pt 0 5pt}' +
+    '.ai-report ul,.ai-report ol{margin:4pt 0 8pt 20pt}' +
+    '.ai-report li{margin-bottom:3pt}' +
+    '.ai-report strong{color:#1a4fa0}' +
+    '.ai-report code{background:#f0f2f5;padding:1pt 4pt;font-family:Consolas,monospace}' +
+    '.q{background:#eef3ff;border:1px solid #c9d8ff;border-radius:6pt;padding:8pt 10pt;margin:8pt 0;color:#111}' +
+    '.a{background:#f7f8fa;border:1px solid #e2e5ea;border-radius:6pt;padding:8pt 10pt;margin:8pt 0}' +
+    '.a .who{margin:0 0 4pt;color:#1a4fa0}' +
+    'svg{max-width:100%;height:auto}';
+  return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+    '<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>AI 分析报告</title>' +
+    '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
+    '<style>@page{size:A4;margin:2cm 1.8cm}' + css + '</style></head><body>' + body + '</body></html>';
+}
+function aiFileBaseName(){
+  const r = LAST_RESULT || {};
+  const d = new Date();
+  const p = n => (n < 10 ? '0' : '') + n;
+  return ('AI分析报告_' + (r.label || '测评') + '_' + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()))
+    .replace(/[\\/:*?"<>|\s]+/g, '_');
+}
+function downloadFile(filename, content, mime){
+  try{
+    const blob = new Blob([content], { type: mime });
+    if(window.navigator && window.navigator.msSaveBlob){ window.navigator.msSaveBlob(blob, filename); return; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{ try{ if(a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }catch(e){} }, 2000);
+  }catch(e){
+    alert('导出失败：' + (e && e.message ? e.message : e) + '\n可改用「复制」或「打印 / PDF」。');
+  }
+}
+function copyAiReport(){
+  if(!AI_REPORT_MD){ alert('请先生成 AI 分析报告。'); return; }
+  const text = buildAiExportMarkdown();
+  const done = ()=>{
+    const b = document.getElementById('aiCopy');
+    if(!b) return;
+    const old = b.textContent;
+    b.textContent = '已复制 ✓';
+    setTimeout(()=>{ if(b) b.textContent = old; }, 1500);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopyText(text, done));
+  }else{
+    fallbackCopyText(text, done);
+  }
+}
+function fallbackCopyText(text, ok){
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try{ ta.setSelectionRange(0, text.length); }catch(e){}
+    const yes = document.execCommand('copy');
+    document.body.removeChild(ta);
+    if(yes){ if(ok) ok(); return; }
+  }catch(e){}
+  alert('复制失败，请使用「导出 Markdown」或「导出 Word」。');
+}
+function exportAiMarkdown(){
+  if(!AI_REPORT_MD){ alert('请先生成 AI 分析报告。'); return; }
+  downloadFile(aiFileBaseName() + '.md', buildAiExportMarkdown(), 'text/markdown;charset=utf-8');
+}
+function exportAiWord(){
+  if(!AI_REPORT_MD){ alert('请先生成 AI 分析报告。'); return; }
+  downloadFile(aiFileBaseName() + '.doc', '\ufeff' + buildAiExportHtml(), 'application/msword;charset=utf-8');
+}
+function printAiReport(){
+  if(!AI_REPORT_MD){ alert('请先生成 AI 分析报告。'); return; }
+  const src = document.getElementById('aiReport');
+  if(!src) return;
+  const clone = src.cloneNode(true);
+  clone.classList.remove('hidden');
+  const stripSel = '.ai-actions, .ai-chat-input, #aiChatClear, .ai-chat-err, .ai-chat-empty, .note';
+  Array.prototype.forEach.call(clone.querySelectorAll(stripSel), el=>{ if(el.parentNode) el.parentNode.removeChild(el); });
+  const css =
+    'body{font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;color:#111;background:#fff;margin:0;font-size:13px;line-height:1.75}' +
+    '.ai-report-head h2{font-size:17px;color:#1a4fa0;margin:0 0 12px}' +
+    '.ai-report p{color:#111;margin:0 0 8px}' +
+    '.ai-report h3{color:#1a4fa0;font-size:15px;margin:14px 0 6px}' +
+    '.ai-report ul,.ai-report ol{margin:6px 0 10px 22px}' +
+    '.ai-report li{margin-bottom:4px}' +
+    '.ai-report strong{color:#1a4fa0}' +
+    '.ai-report code{background:#f0f2f5;padding:1px 4px}' +
+    'svg{max-width:100%;height:auto}' +
+    '.ai-chat{border-top:1px solid #ddd;margin-top:18px;padding-top:12px}' +
+    '.ai-chat-title{font-size:15px;font-weight:700;color:#1a4fa0;display:block;margin-bottom:10px}' +
+    '.ai-msgs{display:block;max-height:none;overflow:visible}' +
+    '.ai-msg{max-width:100%;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:13px;line-height:1.7;page-break-inside:avoid}' +
+    '.ai-msg.user{background:#eef3ff;border:1px solid #c9d8ff;color:#111}' +
+    '.ai-msg.bot{background:#f7f8fa;border:1px solid #e2e5ea;color:#111}' +
+    '.ai-msg-label{font-size:11px;color:#666;margin-bottom:2px;font-weight:700}' +
+    '@page{margin:16mm}';
+  const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+escHtml('AI 分析报告 ' + ((LAST_RESULT && LAST_RESULT.label) || ''))+'</title><style>'+css+'</style></head><body>'+clone.innerHTML+'</body></html>';
+  let f = document.getElementById('aiPrintFrame');
+  if(f && f.parentNode) f.parentNode.removeChild(f);
+  f = document.createElement('iframe');
+  f.id = 'aiPrintFrame';
+  f.style.position = 'fixed'; f.style.right = '0'; f.style.bottom = '0'; f.style.width = '0'; f.style.height = '0'; f.style.border = '0';
+  document.body.appendChild(f);
+  try{
+    const doc = f.contentWindow.document;
+    doc.open(); doc.write(html); doc.close();
+    setTimeout(()=>{
+      try{ f.contentWindow.focus(); f.contentWindow.print(); }
+      catch(err){ alert('当前浏览器不支持直接调用打印，请用「复制」或「导出 Word」保存报告。'); }
+      setTimeout(()=>{ try{ if(f.parentNode) f.parentNode.removeChild(f); }catch(e){} }, 60000);
+    }, 350);
+  }catch(err){
+    if(f.parentNode) f.parentNode.removeChild(f);
+    alert('当前浏览器不支持直接打印，请用「复制」或「导出 Word」保存报告。');
+  }
 }
 
 /* 简易 Markdown → HTML（标题/列表/加粗/分段） */
