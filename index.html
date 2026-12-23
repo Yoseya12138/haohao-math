@@ -4522,7 +4522,7 @@ function freshSpecialProg(paper, old){
   return {
     ver: 1, paperId: paper.id, attempt: attempt, startedAt: Date.now(), finishedAt: 0,
     level: 0, qi: 0, phase: 'ask', selected: null, input: '', wrongTries: 0,
-    records: {}, history: hist, finished: false
+    records: {}, answers: {}, history: hist, finished: false
   };
 }
 function loadSpecialProg(paper){
@@ -4532,10 +4532,11 @@ function loadSpecialProg(paper){
   if(raw && raw.ver === 1 && raw.paperId === paper.id && typeof raw.level === 'number' &&
      raw.level >= 0 && raw.level < paper.levels.length){
     raw.records = (raw.records && typeof raw.records === 'object') ? raw.records : {};
+    raw.answers = (raw.answers && typeof raw.answers === 'object') ? raw.answers : {};
     raw.history = Array.isArray(raw.history) ? raw.history.slice(-20) : [];
     raw.attempt = (raw.attempt | 0) || 1;
     raw.finished = !!raw.finished;
-    raw.phase = (['ask','retry','done','explain','levelclear','finished'].indexOf(raw.phase) >= 0) ? raw.phase : 'ask';
+    raw.phase = (['ask','retry','done','explain','review','levelclear','finished'].indexOf(raw.phase) >= 0) ? raw.phase : 'ask';
     if(raw.finished){ raw.phase = 'finished'; }
     raw.selected = (typeof raw.selected === 'number') ? raw.selected : null;
     raw.input = (typeof raw.input === 'string') ? raw.input : '';
@@ -4664,6 +4665,42 @@ function renderSpecial(){
   renderSpecialStage();
 }
 
+/* ---- 导出闯关题库（Markdown / JSON） ---- */
+function spExportFileName(ext){
+  const p = SP_PAPER || {};
+  const d = new Date();
+  const pad = n => (n < 10 ? '0' : '') + n;
+  return ('专项闯关_' + (p.from && p.from.label ? p.from.label : '题库') + '_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes())).replace(/[\\/:*?"<>|\s]+/g, '_') + '.' + ext;
+}
+function spExportMarkdown(){
+  const p = SP_PAPER;
+  if(!p){ alert('还没有闯关卷可导出。'); return; }
+  const keys = ['A','B','C','D','E','F'];
+  const total = spTotalQ(p);
+  let out = '# 薄弱点专项闯关题库\n\n';
+  out += '> 来源：' + (p.from && p.from.label ? p.from.label : '') + (p.from && typeof p.from.pct === 'number' ? '（正确率 ' + p.from.pct + '%）' : '') + ' · 薄弱知识点 ' + p.points.length + ' 个 · ' + p.levels.length + ' 关 · 共 ' + total + ' 题\n\n';
+  p.levels.forEach(function(lv, li){
+    out += '\n## ' + (lv.name || ('第 ' + (li + 1) + ' 关')) + '\n\n';
+    lv.qs.forEach(function(q, qi){
+      out += '### ' + (qi + 1) + '. ' + q.q + '\n\n';
+      if(q.opts && q.opts.length){
+        q.opts.forEach(function(o, oi){ out += (keys[oi] || (oi + 1)) + '. ' + o + '\n'; });
+        out += '\n> 答案：' + (keys[q.ans] || q.ans) + '\n\n';
+      }else{
+        out += '\n> 答案：' + q.ans + '\n\n';
+      }
+      if(q.hint) out += '**提示：** ' + q.hint + '\n\n';
+      if(q.explain) out += '**解析：** ' + q.explain + '\n\n';
+    });
+  });
+  downloadFile(spExportFileName('md'), out, 'text/markdown;charset=utf-8');
+}
+function spExportJson(){
+  const p = SP_PAPER;
+  if(!p){ alert('还没有闯关卷可导出。'); return; }
+  downloadFile(spExportFileName('json'), JSON.stringify(p, null, 2), 'application/json;charset=utf-8');
+}
+
 function renderSpecialHead(){
   const p = SP_PAPER, g = SP_PROG;
   const head = document.getElementById('spHead');
@@ -4689,6 +4726,8 @@ function renderSpecialHead(){
         '<div class="muted" style="font-size:12.5px;margin-top:4px">针对 ' + p.points.length + ' 个薄弱知识点 · ' + p.levels.length + ' 关' + (p.samples ? ' × 每关每点 ' + p.samples + ' 题' : '') + ' · 共 ' + total + ' 题 · ' + srcTxt + fromTxt + '</div>' +
       '</div>' +
       '<div class="sp-head-btns">' +
+        '<button class="btn btn-ghost sp-btn-sm" id="spExportBtn">⬇ 导出 Markdown</button>' +
+        '<button class="btn btn-ghost sp-btn-sm" id="spExportJsonBtn">导出 JSON</button>' +
         '<button class="btn btn-ghost sp-btn-sm" id="spHomeBtn">回到首页</button>' +
         (g.finished ? '' : '<button class="btn btn-ghost sp-btn-sm" id="spRestartBtn">重新开始</button>') +
       '</div>' +
@@ -4696,6 +4735,10 @@ function renderSpecialHead(){
     '<div class="sp-steps">' + steps + '</div>' +
     '<div class="bar" style="margin:8px 0 4px"><i style="width:' + (total ? Math.round(passed / total * 100) : 0) + '%"></i></div>' +
     '<div class="bar-label"><span>本次进度：已通过 ' + passed + ' / ' + total + ' 题' + ((g.attempt > 1 || histCnt) ? ' · 第 ' + g.attempt + ' 次练习' + (histCnt ? '（已完成 ' + histCnt + ' 次）' : '') : '') + '</span><span>' + (g.finished ? '已通关' : '第 ' + (g.level + 1) + ' 关') + '</span></div>';
+  const exportBtn = document.getElementById('spExportBtn');
+  if(exportBtn) exportBtn.addEventListener('click', spExportMarkdown);
+  const exportJsonBtn = document.getElementById('spExportJsonBtn');
+  if(exportJsonBtn) exportJsonBtn.addEventListener('click', spExportJson);
   const homeBtn = document.getElementById('spHomeBtn');
   if(homeBtn) homeBtn.addEventListener('click', function(){ renderStart(); });
   const rb = document.getElementById('spRestartBtn');
@@ -4747,7 +4790,8 @@ function renderSpecialStage(){
     fbHtml = '<div class="sp-actions" style="margin-top:14px">' +
       prevBtnHtml +
       (g.wrongTries > 0 ? '<span class="sp-try-tip">已看过提示，这次仔细核对再提交</span>' : '') +
-      '<button class="btn btn-primary" id="spSubmitBtn">确认提交</button></div>';
+      '<button class="btn btn-primary" id="spSubmitBtn">确认提交</button>' +
+      '<button class="btn btn-ghost sp-btn-sm" id="spNextBtn">下一题</button></div>';
   }else if(g.phase === 'retry'){
     if(q.opts && q.opts.length){
       bodyHtml = spOptsHtml(q, { locked: true, selected: g.selected, reveal: false });
@@ -4759,7 +4803,8 @@ function renderSpecialStage(){
         '<div class="sp-fb-title">✗ 还差一点，再想想 —— 先看引导提示</div>' +
         '<div class="sp-hint"><b>💡 引导提示：</b>' + spMath(q.hint || ('先回忆这个知识点的思路：' + (q.tip || '从定义和公式出发。'))) + '</div>' +
         '<div class="sp-actions">' + prevBtnHtml + '<button class="btn btn-primary sp-btn-sm" id="spRetryBtn">再试一次</button>' +
-        '<button class="btn btn-ghost sp-btn-sm" id="spGiveupBtn">看解析并继续</button></div>' +
+        '<button class="btn btn-ghost sp-btn-sm" id="spGiveupBtn">看解析并继续</button>' +
+        '<button class="btn btn-ghost sp-btn-sm" id="spNextBtn">下一题</button></div>' +
       '</div>';
   }else if(g.phase === 'done'){
     if(q.opts && q.opts.length){
@@ -4772,6 +4817,28 @@ function renderSpecialStage(){
         '<div class="sp-fb-title">' + (g.wrongTries > 0 ? '✅ 这次答对了！（提示后自己算对）' : '✅ 答对了！（一次就做对）') + '</div>' +
         (q.explain ? '<div class="sp-explain"><b>解析：</b>' + spMath(q.explain) + '</div>' : '') +
         '<div class="sp-actions">' + prevBtnHtml + '<button class="btn btn-primary sp-btn-sm" id="spNextBtn">' + (lastQ ? '本关完成 · 领取过关' : '下一题') + '</button></div>' +
+      '</div>';
+  }else if(g.phase === 'review'){
+    const ans = (g.answers && g.answers[q.id]) || { sel: null, inp: '', ok: false };
+    if(q.opts && q.opts.length){
+      bodyHtml = spOptsHtml(q, { locked: true, selected: ans.sel, reveal: true });
+    }else{
+      bodyHtml = '<input class="input-opt sp-input" type="text" value="' + escHtml(ans.inp || '') + '" disabled>';
+    }
+    let ansLine;
+    if(q.opts && q.opts.length){
+      ansLine = '<b>你的答案：</b>' + escHtml((ans.sel == null) ? '未作答' : (keys[ans.sel] || (ans.sel + 1))) + '　·　<b>正确答案：</b>' + escHtml(keys[q.ans] || (q.ans + 1));
+    }else{
+      ansLine = '<b>你的答案：</b>' + escHtml((ans.inp == null || ans.inp === '') ? '未作答' : ('“' + ans.inp + '”')) + '　·　<b>正确答案：</b>' + spMath(q.ans);
+    }
+    const okCls = ans.ok ? 'ok' : 'warn';
+    const okTitle = ans.ok ? '✅ 这道题你之前答对了' : '✗ 这道题你之前答错了';
+    fbHtml =
+      '<div class="sp-feedback ' + okCls + '" style="margin-top:14px">' +
+        '<div class="sp-fb-title">' + okTitle + '</div>' +
+        '<div class="sp-explain">' + ansLine + '</div>' +
+        (q.explain ? '<div class="sp-explain"><b>解析：</b>' + spMath(q.explain) + '</div>' : '') +
+        '<div class="sp-actions">' + prevBtnHtml + '<button class="btn btn-primary sp-btn-sm" id="spRedoBtn">重做这道题</button>' + '<button class="btn btn-ghost sp-btn-sm" id="spNextBtn">' + (lastQ ? '本关完成 · 领取过关' : '下一题') + '</button></div>' +
       '</div>';
   }else{ // explain
     if(q.opts && q.opts.length){
@@ -4843,12 +4910,13 @@ function renderSpecialStage(){
     if(rb) rb.addEventListener('click', spRetryQuestion);
     const gb = document.getElementById('spGiveupBtn');
     if(gb) gb.addEventListener('click', spGiveUpQuestion);
-  }else{
-    const nb = document.getElementById('spNextBtn');
-    if(nb) nb.addEventListener('click', spAdvanceQuestion);
   }
 
-  // 上一题
+  // 下一题 / 重做 / 上一题（通用导航）
+  const nb = document.getElementById('spNextBtn');
+  if(nb) nb.addEventListener('click', spAdvanceQuestion);
+  const redoBtn = document.getElementById('spRedoBtn');
+  if(redoBtn) redoBtn.addEventListener('click', spRedoQuestion);
   const pb = document.getElementById('spPrevBtn');
   if(pb) pb.addEventListener('click', spGoPrevQuestion);
 
@@ -4899,11 +4967,13 @@ function spSubmitAnswer(){
   }
   if(ok){
     g.records[q.id] = (g.wrongTries > 0) ? 'hint' : 'ok';
+    g.answers[q.id] = { sel: (q.opts && q.opts.length) ? g.selected : null, inp: (q.opts && q.opts.length) ? '' : (g.input || ''), ok: true };
     g.phase = 'done';
   }else if(g.wrongTries >= 1){
     // 第二次仍错：直接给出完整解析，看懂后再进入下一题
     g.wrongTries = 2;
     g.records[q.id] = 'guided';
+    g.answers[q.id] = { sel: (q.opts && q.opts.length) ? g.selected : null, inp: (q.opts && q.opts.length) ? '' : (g.input || ''), ok: false };
     g.phase = 'explain';
   }else{
     g.wrongTries = 1;
@@ -4924,7 +4994,10 @@ function spGiveUpQuestion(){
   if(!p || !g || g.phase !== 'retry') return;
   const lv = p.levels[g.level];
   const q = lv && lv.qs[g.qi];
-  if(q) g.records[q.id] = 'guided';
+  if(q){
+    g.records[q.id] = 'guided';
+    g.answers[q.id] = { sel: (q.opts && q.opts.length) ? g.selected : null, inp: (q.opts && q.opts.length) ? '' : (g.input || ''), ok: false };
+  }
   g.phase = 'explain';
   saveSpecialProg();
   renderSpecial();
@@ -4936,7 +5009,7 @@ function spAdvanceQuestion(){
   if(!lv) return;
   if(g.qi < lv.qs.length - 1){
     g.qi++;
-    g.phase = 'ask'; g.selected = null; g.input = ''; g.wrongTries = 0;
+    spSettlePhase(p.levels[g.level].qs[g.qi]);
   }else{
     g.phase = 'levelclear'; g.selected = null; g.input = ''; g.wrongTries = 0;
   }
@@ -4994,6 +5067,32 @@ function spGoNextLevel(){
 }
 
 /* ---- 上一题（支持跨关回退，便于复习） ---- */
+/* 导航到某题时决定显示态：已做过的显示回顾，未做的回到作答态 */
+function spSettlePhase(q){
+  const g = SP_PROG;
+  const ans = (g.answers && g.answers[q.id]);
+  if(ans && g.records[q.id]){
+    g.selected = (ans.sel == null ? null : ans.sel);
+    g.input = (ans.inp == null ? '' : ans.inp);
+    g.wrongTries = 0;
+    g.phase = 'review';
+  }else{
+    g.selected = null; g.input = ''; g.wrongTries = 0;
+    g.phase = 'ask';
+  }
+}
+function spRedoQuestion(){
+  const p = SP_PAPER, g = SP_PROG;
+  if(!p || !g) return;
+  const lv = p.levels[g.level];
+  const q = lv && lv.qs[g.qi];
+  if(!q) return;
+  delete g.records[q.id];
+  if(g.answers) delete g.answers[q.id];
+  g.phase = 'ask'; g.selected = null; g.input = ''; g.wrongTries = 0;
+  saveSpecialProg();
+  renderSpecial();
+}
 function spGoPrevQuestion(){
   const p = SP_PAPER, g = SP_PROG;
   if(!p || !g) return;
@@ -5006,7 +5105,7 @@ function spGoPrevQuestion(){
   }else{
     return; // 已在第一关第一题
   }
-  g.phase = 'ask'; g.selected = null; g.input = ''; g.wrongTries = 0;
+  spSettlePhase(p.levels[g.level].qs[g.qi]);
   saveSpecialProg();
   renderSpecial();
   scrollTopSafe();
@@ -5205,6 +5304,7 @@ async function spReportQuestion(){
         q.explain = nq.explain || q.explain;
         saveSpecialPaper(p);
         delete g.records[q.id];
+        if(g.answers) delete g.answers[q.id];
         delete SP_QCHAT[q.id];
         g.phase = 'ask'; g.selected = null; g.input = ''; g.wrongTries = 0;
         saveSpecialProg();
