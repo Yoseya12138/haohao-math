@@ -5377,16 +5377,20 @@ function spBuildChunkPrompt(chunk, levelCount, samples, reportText){
   lines.push('');
   lines.push('【本批参数】LEVELS=' + levelCount + '，SAMPLES=' + samples + '（每个知识点共出 ' + (levelCount * samples) + ' 道）。');
   lines.push('');
-  lines.push('【出题要求】');
+  lines.push('【出题要求（务必保证答案绝对正确，宁简勿错）】');
   lines.push('1. 对每个 pid 出 LEVELS 组难度递进的题，分别对应第 1 关（入门）、第 2 关（稍微难一点点）……第 LEVELS 关（综合变式）；每组恰好 SAMPLES 道。');
-  lines.push('2. 第 1 组只考最基础的定义、公式或一步计算，让学生能做对、建立信心；后面每组比前一组稍难一点点，但都不超出专升本高数考纲，也不要过于复杂。');
-  lines.push('3. 全部出四选一单选题：opts 恰好 4 个简短选项且互不相同，ans 是正确选项的下标（0~3 的整数）。干扰项要有迷惑性但不要离谱。');
-  lines.push('4. 每题给 hint：一句引导提示，告诉学生该往哪个方向想、用哪个公式，但不要直接说出答案。');
-  lines.push('5. 每题给 explain：简明解析步骤（2~4 句），点明关键步骤和易错点。');
-  lines.push('6. 数学公式统一用 $...$ 包裹的 LaTeX（例如 $f(x)=x^2$、$\\lim_{x\\to 0}\\frac{\\sin x}{x}=1$），文字用简体中文，不要在选项里混入 Markdown 标记。');
-  lines.push('7. 只输出一个 JSON 数组，不要 Markdown 代码块围栏，不要任何多余解释。数组每个元素格式为：');
+  lines.push('2. 第 1 组只考最基础的定义、公式或一步计算；后面每组比前一组稍难一点点，但都不超出专升本高数考纲，也不要过于复杂。');
+  lines.push('3. 全部出四选一单选题：opts 恰好 4 个简短选项且互不相同，ans 是唯一正确选项的下标（0~3 的整数）。');
+  lines.push('4. 【答案绝对正确】出题前先在脑中验算：把 ans 对应的选项代入题干必须成立，其余 3 个选项代入必须不成立；每题有且只有一个正确选项。');
+  lines.push('5. 【只出你有把握算对的题】优先用简单、整数友好、结果漂亮的具体数字；宁可用更基础、更稳妥的数字或换一道更稳的题，也不要硬编复杂数字导致答案算错。');
+  lines.push('6. 【防止 ans 与选项错位】ans 必须指向正确的那一项；绝不把正确内容写到错误下标、也绝不把错误项写到 ans 下标。解析推导的最终结果必须等于 ans 对应选项的内容。');
+  lines.push('7. 每题给 hint：一句引导提示，指出该用什么公式/思路，但不要直接说出答案。');
+  lines.push('8. 每题给 explain：给出能推出正确答案的完整推导（2~4 步），并尽量附一句「代入验证」确认 ans 无误。');
+  lines.push('9. 数学公式统一用 $...$ 包裹的 LaTeX（例如 $f(x)=x^2$、$\\lim_{x\\to 0}\\frac{\\sin x}{x}=1$），文字用简体中文，不要在选项里混入 Markdown 标记。');
+  lines.push('10. 只输出一个 JSON 数组，不要 Markdown 代码块围栏，不要任何多余解释。数组每个元素格式为：');
   lines.push('{"pid": 数字, "level": 0, "q": "题干", "opts": ["选项A","选项B","选项C","选项D"], "ans": 0, "hint": "引导提示", "explain": "解析"}');
   lines.push('level 取 0 ~ ' + (levelCount - 1) + '；每个 pid 的每个 level 恰好 ' + samples + ' 个元素。');
+  lines.push('再强调一次：宁可题目简单、答案正确，也不要难而算错；每一题的 ans 必须是唯一正确答案的下标。');
   return lines.join('\n');
 }
 function spParseJsonArray(text){
@@ -5428,9 +5432,9 @@ function spNormalizeAiQ(item){
 async function spRequestChunkAi(chunk, levelCount, samples, reportText){
   const prompt = spBuildChunkPrompt(chunk, levelCount, samples, reportText);
   const content = await callAiApi([
-    { role: 'system', content: '你是专升本高等数学命题老师，严格只输出合法 JSON 数组，不要 Markdown 代码块，不要额外解释。' },
+    { role: 'system', content: '你是专升本高等数学命题老师，严格只输出合法 JSON 数组，不要 Markdown 代码块，不要额外解释。必须确保每道题的数学计算完全正确、ans 与选项严格一致；拿不准就用更简单、整数友好的数字。' },
     { role: 'user', content: prompt }
-  ], 0.4);
+  ], 0.2);
   const arr = spParseJsonArray(content);
   if(!arr) throw new Error('AI 返回格式无法解析');
   const out = {};
