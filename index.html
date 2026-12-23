@@ -234,6 +234,36 @@ td .tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px
 .sp-pt.mid .sp-pt-tag{color:var(--warn);background:rgba(224,165,60,.14)}
 .sp-pt.weak .sp-pt-tag{color:var(--bad);background:rgba(224,92,92,.14)}
 .sp-pt-sub{font-size:11.5px;color:var(--muted)}
+
+/* ===== 闯关题追问 / 纠错（现场热修，不删题） ===== */
+.sp-qchat{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.sp-qchat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sp-qchat-title{font-size:13.5px;font-weight:700;color:var(--accent2)}
+.sp-qchat-body .btn{margin:0 8px 8px 0}
+.sp-qchat-msgs{display:flex;flex-direction:column;max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px}
+.sp-qchat-msgs > *{margin-bottom:8px;flex:none}
+.sp-qchat-msgs > *:last-child{margin-bottom:0}
+.sp-qchat-empty{font-size:12.5px;color:var(--muted);background:var(--panel2);border:1px dashed var(--line);border-radius:10px;padding:8px 10px}
+.sp-qchat-msg{max-width:94%;padding:8px 11px;border-radius:11px;font-size:13.5px;line-height:1.7;word-break:break-word;overflow-wrap:anywhere}
+.sp-qchat-msg.user{align-self:flex-end;background:rgba(79,140,255,.14);border:1px solid rgba(79,140,255,.38);color:var(--txt)}
+.sp-qchat-msg.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
+.sp-qchat-msg.bot p{margin:0 0 6px}
+.sp-qchat-msg.bot p:last-child{margin-bottom:0}
+.sp-qchat-msg.bot h3{font-size:13.5px;margin:8px 0 4px;color:var(--accent2)}
+.sp-qchat-msg.bot ul,.sp-qchat-msg.bot ol{margin:4px 0 6px 18px}
+.sp-qchat-msg.bot strong{color:var(--accent2)}
+.sp-qchat-msg.bot code{background:rgba(127,127,127,.18);padding:1px 5px;border-radius:4px;font-size:12.5px}
+.sp-qchat-msg svg{max-width:100%;height:auto}
+.sp-qchat-typing{font-size:12px;color:var(--muted);padding:2px 4px}
+.sp-qchat-err{margin-top:6px;font-size:12px;color:var(--bad)}
+.sp-qchat-status{margin:4px 0 8px;font-size:12.5px;padding:8px 10px;border-radius:8px;line-height:1.6;word-break:break-word}
+.sp-qchat-status.ok{background:rgba(63,185,111,.1);border:1px solid rgba(63,185,111,.5);color:var(--ok)}
+.sp-qchat-status.warn{background:rgba(224,165,60,.1);border:1px solid rgba(224,165,60,.5);color:var(--warn)}
+.sp-qchat-status.info{background:rgba(79,140,255,.1);border:1px solid rgba(79,140,255,.45);color:var(--accent2)}
+.sp-qchat-quick{display:flex;flex-wrap:wrap;margin:6px 0}
+.sp-qchat-input{display:flex;align-items:center;margin-top:4px}
+.sp-qchat-input .input-opt{flex:1;min-width:0;margin-right:8px;font-size:16px}
+.sp-qchat-input .btn{flex:none;white-space:nowrap}
 .center{text-align:center;padding:40px 20px}
 .center .big{font-size:20px;font-weight:700;margin-bottom:8px}
 .note{font-size:12px;color:var(--muted);margin-top:6px}
@@ -551,6 +581,7 @@ td .tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px
       <span class="scratch-size" data-s="10"><i style="width:14px;height:14px"></i></span>
       <span class="scratch-size" data-s="18"><i style="width:22px;height:22px"></i></span>
     </span>
+    <button class="scratch-tool" id="scrUndo" title="撤销上一步">↩ 撤销</button>
     <button class="scratch-tool danger" id="scrClear">🗑 清空</button>
     <button class="scratch-min" id="scrMin" title="收起">—</button>
     <button class="scratch-close" id="scrClose" title="关闭">✕</button>
@@ -4701,6 +4732,8 @@ function renderSpecialStage(){
   }
   const q = lv.qs[g.qi];
   const lastQ = g.qi >= lv.qs.length - 1;
+  const hasPrev = (g.qi > 0 || g.level > 0);
+  const prevBtnHtml = hasPrev ? '<button class="btn btn-ghost sp-btn-sm" id="spPrevBtn">⬅ 上一题</button>' : '';
   const keys = ['A','B','C','D','E','F'];
   let bodyHtml = '';
   let fbHtml = '';
@@ -4712,6 +4745,7 @@ function renderSpecialStage(){
       bodyHtml = '<input class="input-opt sp-input" id="spInput" type="text" placeholder="请输入答案" value="' + escHtml(g.input || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false">';
     }
     fbHtml = '<div class="sp-actions" style="margin-top:14px">' +
+      prevBtnHtml +
       (g.wrongTries > 0 ? '<span class="sp-try-tip">已看过提示，这次仔细核对再提交</span>' : '') +
       '<button class="btn btn-primary" id="spSubmitBtn">确认提交</button></div>';
   }else if(g.phase === 'retry'){
@@ -4724,7 +4758,7 @@ function renderSpecialStage(){
       '<div class="sp-feedback warn" style="margin-top:14px">' +
         '<div class="sp-fb-title">✗ 还差一点，再想想 —— 先看引导提示</div>' +
         '<div class="sp-hint"><b>💡 引导提示：</b>' + spMath(q.hint || ('先回忆这个知识点的思路：' + (q.tip || '从定义和公式出发。'))) + '</div>' +
-        '<div class="sp-actions"><button class="btn btn-primary sp-btn-sm" id="spRetryBtn">再试一次</button>' +
+        '<div class="sp-actions">' + prevBtnHtml + '<button class="btn btn-primary sp-btn-sm" id="spRetryBtn">再试一次</button>' +
         '<button class="btn btn-ghost sp-btn-sm" id="spGiveupBtn">看解析并继续</button></div>' +
       '</div>';
   }else if(g.phase === 'done'){
@@ -4737,7 +4771,7 @@ function renderSpecialStage(){
       '<div class="sp-feedback ok" style="margin-top:14px">' +
         '<div class="sp-fb-title">' + (g.wrongTries > 0 ? '✅ 这次答对了！（提示后自己算对）' : '✅ 答对了！（一次就做对）') + '</div>' +
         (q.explain ? '<div class="sp-explain"><b>解析：</b>' + spMath(q.explain) + '</div>' : '') +
-        '<div class="sp-actions"><button class="btn btn-primary sp-btn-sm" id="spNextBtn">' + (lastQ ? '本关完成 · 领取过关' : '下一题') + '</button></div>' +
+        '<div class="sp-actions">' + prevBtnHtml + '<button class="btn btn-primary sp-btn-sm" id="spNextBtn">' + (lastQ ? '本关完成 · 领取过关' : '下一题') + '</button></div>' +
       '</div>';
   }else{ // explain
     if(q.opts && q.opts.length){
@@ -4751,9 +4785,31 @@ function renderSpecialStage(){
         (q.hint ? '<div class="sp-hint"><b>💡 提示：</b>' + spMath(q.hint) + '</div>' : '') +
         (q.explain ? '<div class="sp-explain"><b>解析：</b>' + spMath(q.explain) + '</div>' : '') +
         (!(q.opts && q.opts.length) ? '<div class="sp-explain"><b>正确答案：</b>' + spMath(q.ans) + '</div>' : '') +
-        '<div class="sp-actions"><button class="btn btn-primary sp-btn-sm" id="spNextBtn">' + (lastQ ? '本关完成 · 领取过关' : '下一题') + '</button></div>' +
+        '<div class="sp-actions">' + prevBtnHtml + '<button class="btn btn-primary sp-btn-sm" id="spNextBtn">' + (lastQ ? '本关完成 · 领取过关' : '下一题') + '</button></div>' +
       '</div>';
   }
+
+  const notice = SP_CHAT_NOTICE[q.id];
+  const chatBlock =
+    '<div class="sp-qchat">' +
+      '<div class="sp-qchat-head">' +
+        '<span class="sp-qchat-title">💬 对这道题有疑问？</span>' +
+        '<button class="btn btn-ghost sp-btn-sm" id="spChatToggle">' + (SP_QCHAT_OPEN ? '收起' : '追问 / 反馈') + '</button>' +
+      '</div>' +
+      '<div class="sp-qchat-body' + (SP_QCHAT_OPEN ? '' : ' hidden') + '">' +
+        '<div class="sp-qchat-status' + (notice ? ' ' + notice.cls : ' hidden') + '" id="spQchatStatus">' + (notice ? escHtml(notice.text) : '') + '</div>' +
+        '<div class="sp-qchat-msgs" id="spQchatMsgs"></div>' +
+        '<div class="sp-qchat-err hidden" id="spQchatErr"></div>' +
+        '<div class="sp-qchat-quick">' +
+          '<button class="btn btn-ghost sp-btn-sm" id="spAskMore">这道题我想更了解一些</button>' +
+          '<button class="btn btn-ghost sp-btn-sm sp-danger" id="spReportIssue">这道题有问题</button>' +
+        '</div>' +
+        '<div class="sp-qchat-input">' +
+          '<input class="input-opt" id="spQchatInput" type="text" placeholder="追问这道题（Enter 发送）" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+          '<button class="btn btn-primary sp-btn-sm" id="spQchatSend">发送</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
 
   stage.innerHTML =
     '<div class="sp-level-head"><span class="sp-level-name">' + escHtml(lv.name || '') + '</span>' +
@@ -4761,7 +4817,7 @@ function renderSpecialStage(){
     (lv.desc ? '<div class="sp-level-desc">' + escHtml(lv.desc) + '</div>' : '') +
     '<div class="sp-q-meta">薄弱知识点：' + escHtml((q.chapter || '') + ' · ' + (q.point || '')) + '</div>' +
     '<div class="sp-qtext">' + spMath(q.q) + '</div>' +
-    bodyHtml + fbHtml;
+    bodyHtml + fbHtml + chatBlock;
 
   if(g.phase === 'ask'){
     const opts = stage.querySelectorAll('.sp-opt[data-oi]');
@@ -4791,6 +4847,36 @@ function renderSpecialStage(){
     const nb = document.getElementById('spNextBtn');
     if(nb) nb.addEventListener('click', spAdvanceQuestion);
   }
+
+  // 上一题
+  const pb = document.getElementById('spPrevBtn');
+  if(pb) pb.addEventListener('click', spGoPrevQuestion);
+
+  // 追问 / 纠错区
+  const chatToggle = document.getElementById('spChatToggle');
+  if(chatToggle) chatToggle.addEventListener('click', function(){
+    SP_QCHAT_OPEN = !SP_QCHAT_OPEN;
+    renderSpecial();
+  });
+  const askMore = document.getElementById('spAskMore');
+  if(askMore) askMore.addEventListener('click', function(){
+    spQchatSend('这道题我想更了解一些，请把解题思路和关键步骤讲得更细一点，但先别直接给答案。');
+  });
+  const reportBtn = document.getElementById('spReportIssue');
+  if(reportBtn) reportBtn.addEventListener('click', spReportQuestion);
+  const chatSend = document.getElementById('spQchatSend');
+  if(chatSend) chatSend.addEventListener('click', function(){ spQchatSend(); });
+  const chatInput = document.getElementById('spQchatInput');
+  if(chatInput){
+    chatInput.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' && !e.isComposing && e.keyCode !== 229){
+        e.preventDefault();
+        spQchatSend();
+      }
+    });
+  }
+  renderSpQchatHistory(q.id);
+
   typesetInBatches([stage]);
 }
 
@@ -4904,6 +4990,240 @@ function spGoNextLevel(){
     saveSpecialProg();
     renderSpecial();
     scrollTopSafe();
+  }
+}
+
+/* ---- 上一题（支持跨关回退，便于复习） ---- */
+function spGoPrevQuestion(){
+  const p = SP_PAPER, g = SP_PROG;
+  if(!p || !g) return;
+  if(g.qi > 0){
+    g.qi--;
+  }else if(g.level > 0){
+    g.level--;
+    const lv = p.levels[g.level];
+    g.qi = (lv && lv.qs.length) ? lv.qs.length - 1 : 0;
+  }else{
+    return; // 已在第一关第一题
+  }
+  g.phase = 'ask'; g.selected = null; g.input = ''; g.wrongTries = 0;
+  saveSpecialProg();
+  renderSpecial();
+  scrollTopSafe();
+}
+
+/* ---- 题目追问 & 纠错（现场热修：只改当前题，不动/不删其它题） ---- */
+const SP_QCHAT = {};        // 内存态追问记录：{ qid: [{role,content}] }
+const SP_CHAT_NOTICE = {};  // 纠错结果提示：{ qid: {text, cls} }
+let SP_QCHAT_OPEN = false;
+let SP_CHAT_BUSY = false;
+let SP_REPORT_BUSY = false;
+
+function spQchatMsgs(qid){ if(!SP_QCHAT[qid]) SP_QCHAT[qid] = []; return SP_QCHAT[qid]; }
+
+function spQuestionContext(q){
+  let s = '【知识点】' + (q.chapter || '') + ' · ' + (q.point || '') + '\n';
+  s += '【题干】' + q.q + '\n';
+  if(q.opts && q.opts.length){
+    const keys = ['A','B','C','D','E','F'];
+    s += '【选项】' + q.opts.map(function(o, i){ return keys[i] + '. ' + o; }).join('　') + '\n';
+  }
+  s += '【答案解析】' + (q.explain || '（无）') + '\n';
+  s += '【引导提示】' + (q.hint || '（无）');
+  return s;
+}
+
+function setSpChatButtons(disabled){
+  ['spQchatSend','spAskMore','spReportIssue','spChatToggle'].forEach(function(id){
+    const b = document.getElementById(id);
+    if(b) b.disabled = disabled;
+  });
+  const inp = document.getElementById('spQchatInput');
+  if(inp) inp.disabled = disabled;
+}
+
+function appendSpQchatMsg(role, content, typeset){
+  const box = document.getElementById('spQchatMsgs');
+  if(!box) return;
+  const empty = box.querySelector('.sp-qchat-empty');
+  if(empty) empty.remove();
+  const d = document.createElement('div');
+  d.className = 'sp-qchat-msg ' + (role === 'user' ? 'user' : 'bot');
+  if(role === 'user'){
+    d.innerHTML = escHtml(content).replace(/\r?\n/g, '<br>');
+  }else{
+    d.innerHTML = mdToHtml(content);
+  }
+  box.appendChild(d);
+  if(typeset) typesetInBatches([d]);
+  try{ box.scrollTop = box.scrollHeight; }catch(e){}
+}
+function renderSpQchatHistory(qid){
+  const box = document.getElementById('spQchatMsgs');
+  if(!box) return;
+  const msgs = SP_QCHAT[qid] || [];
+  if(!msgs.length){
+    box.innerHTML = '<div class="sp-qchat-empty">点「这道题我想更了解一些」让老师细讲，或直接输入问题追问；觉得题有问题就点「这道题有问题」。</div>';
+    return;
+  }
+  let h = '';
+  msgs.forEach(function(m){
+    h += '<div class="sp-qchat-msg ' + (m.role === 'user' ? 'user' : 'bot') + '">' +
+      (m.role === 'user' ? escHtml(m.content).replace(/\r?\n/g, '<br>') : mdToHtml(m.content)) +
+      '</div>';
+  });
+  box.innerHTML = h;
+}
+
+async function spQchatSend(prefillText){
+  if(SP_CHAT_BUSY) return;
+  const p = SP_PAPER, g = SP_PROG;
+  if(!p || !g) return;
+  const lv = p.levels[g.level];
+  const q = lv && lv.qs[g.qi];
+  if(!q) return;
+  const input = document.getElementById('spQchatInput');
+  const text = prefillText || (input ? input.value.trim() : '');
+  if(!text) return;
+  const cfg = currentAiCfg();
+  if(!cfg.base || !cfg.key){ alert('请先配置 API Key（右下角 🤖 按钮）。'); return; }
+
+  const msgs = spQchatMsgs(q.id);
+  msgs.push({ role: 'user', content: text });
+  SP_CHAT_BUSY = true;
+  setSpChatButtons(true);
+  appendSpQchatMsg('user', text);
+  const typing = document.createElement('div');
+  typing.className = 'sp-qchat-typing';
+  typing.textContent = '老师正在思考…';
+  const box = document.getElementById('spQchatMsgs');
+  if(box) box.appendChild(typing);
+  const errEl = document.getElementById('spQchatErr');
+  if(errEl){ errEl.textContent = ''; errEl.classList.add('hidden'); }
+  try{
+    const reply = await callAiApi([
+      { role: 'system', content: '你是专升本高数辅导老师。学生在闯关练习中正在追问一道具体题目，请用简体中文、简洁可执行地回答；先引导思路，不要一开始就整段报答案；可用 $...$ 写公式。' },
+      { role: 'user', content: '学生在做下面这道题，想请你解答/展开：\n\n' + spQuestionContext(q) }
+    ].concat(msgs.map(function(m){ return { role: m.role, content: m.content }; })), 0.5);
+    if(typing.parentNode) typing.parentNode.removeChild(typing);
+    msgs.push({ role: 'assistant', content: reply });
+    appendSpQchatMsg('bot', reply, true);
+    if(input) input.value = '';
+  }catch(e){
+    if(typing.parentNode) typing.parentNode.removeChild(typing);
+    msgs.pop();
+    if(box){
+      const last = box.lastElementChild;
+      if(last && last.classList && last.classList.contains('user')) box.removeChild(last);
+    }
+    if(errEl){ errEl.textContent = '发送失败：' + (e && e.message ? e.message : e); errEl.classList.remove('hidden'); }
+    if(input) input.value = text;
+  }finally{
+    SP_CHAT_BUSY = false;
+    setSpChatButtons(false);
+    if(input && !prefillText){ try{ input.focus(); }catch(e){} }
+  }
+}
+
+function spParseJsonObj(text){
+  let s = String(text == null ? '' : text).trim();
+  s = s.replace(/^```(?:json|JSON)?\s*/, '').replace(/\s*```$/, '');
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if(a < 0 || b <= a) return null;
+  const body = s.slice(a, b + 1);
+  try{
+    const v = JSON.parse(body);
+    return (v && typeof v === 'object' && !Array.isArray(v)) ? v : null;
+  }catch(e){}
+  try{
+    const v = JSON.parse(body.replace(/,\s*([\]}])/g, '$1'));
+    return (v && typeof v === 'object' && !Array.isArray(v)) ? v : null;
+  }catch(e){}
+  return null;
+}
+
+/* 学生反馈「题目有误」：AI 核对，确有误则现场修正当前题（不透露答案，不删其它题） */
+async function spReportQuestion(){
+  if(SP_REPORT_BUSY) return;
+  const p = SP_PAPER, g = SP_PROG;
+  if(!p || !g) return;
+  const lv = p.levels[g.level];
+  const q = lv && lv.qs[g.qi];
+  if(!q) return;
+  const statusEl = document.getElementById('spQchatStatus');
+  const cfg = currentAiCfg();
+  if(!cfg.base || !cfg.key){
+    SP_QCHAT_OPEN = true;
+    SP_CHAT_NOTICE[q.id] = { text: '未配置 API Key，无法自动核对，题目保持不变。', cls: 'warn' };
+    renderSpecial();
+    return;
+  }
+  if(!confirm('确定这道题有误吗？\n\nAI 会核对题目与答案：\n· 确有误会「现场修正」并请你重做这道题（不会直接告诉你正确答案）；\n· 若无误则保持原样。')) return;
+
+  SP_REPORT_BUSY = true;
+  setSpChatButtons(true);
+  if(statusEl){ statusEl.textContent = '正在核对题目与答案…'; statusEl.className = 'sp-qchat-status info'; statusEl.classList.remove('hidden'); }
+
+  const keys = ['A','B','C','D','E','F'];
+  const lines = [];
+  lines.push('请审查下面这道专升本高数题的题干、选项和答案是否正确。');
+  lines.push('知识点：' + (q.chapter || '') + ' · ' + (q.point || ''));
+  lines.push('题干：' + q.q);
+  if(q.opts && q.opts.length){
+    lines.push('选项：' + q.opts.map(function(o, i){ return keys[i] + '. ' + o; }).join('　'));
+    lines.push('当前标准答案：' + (keys[q.ans] || q.ans) + '（下标 ' + q.ans + '）');
+  }else{
+    lines.push('当前标准答案：' + q.ans);
+  }
+  lines.push('解析：' + (q.explain || '（无）'));
+  lines.push('引导提示：' + (q.hint || '（无）'));
+  lines.push('');
+  lines.push('只输出一个 JSON 对象（不要代码块围栏、不要多余文字）：');
+  lines.push('{"verdict":"correct" 或 "incorrect","reason":"一句话说明","fixed":{"q":"题干","opts":["A","B","C","D"],"ans":0,"hint":"提示","explain":"解析"}}');
+  lines.push('若题目与答案都正确：verdict="correct"，省略 fixed。若答案错、题干歧义或选项有问题：verdict="incorrect"，在 fixed 中给修正后的完整题目（opts 4 个、ans 为 0~3、保持原知识点与难度，数学用 $...$ LaTeX）。');
+
+  try{
+    const content = await callAiApi([
+      { role: 'system', content: '你是专升本高等数学命题与审校老师，严格只输出合法 JSON 对象，不要代码块与多余文字。' },
+      { role: 'user', content: lines.join('\n') }
+    ], 0.2);
+    const res = spParseJsonObj(content);
+    if(res && res.verdict === 'correct'){
+      SP_QCHAT_OPEN = true;
+      SP_CHAT_NOTICE[q.id] = { text: '✅ 已核对：这道题答案无误。', cls: 'ok' };
+      renderSpecial();
+      return;
+    }
+    if(res && res.verdict === 'incorrect' && res.fixed){
+      const nq = spNormalizeAiQ(res.fixed);
+      if(nq){
+        // 仅改当前这一道题，其余题目与知识点全部保持原样
+        q.q = nq.q;
+        q.opts = nq.opts;
+        q.ans = nq.ans;
+        q.hint = nq.hint || q.hint;
+        q.explain = nq.explain || q.explain;
+        saveSpecialPaper(p);
+        delete g.records[q.id];
+        delete SP_QCHAT[q.id];
+        g.phase = 'ask'; g.selected = null; g.input = ''; g.wrongTries = 0;
+        saveSpecialProg();
+        SP_QCHAT_OPEN = true;
+        SP_CHAT_NOTICE[q.id] = { text: '✅ 已核对：这道题确有误，已现场修正，请重做这道题。', cls: 'ok' };
+        renderSpecial();
+        return;
+      }
+    }
+    SP_QCHAT_OPEN = true;
+    SP_CHAT_NOTICE[q.id] = { text: '⚠ 无法判定（AI 返回格式异常），题目保持不变。', cls: 'warn' };
+    renderSpecial();
+  }catch(e){
+    SP_QCHAT_OPEN = true;
+    SP_CHAT_NOTICE[q.id] = { text: '核对失败：' + (e && e.message ? e.message : e) + '，题目保持不变。', cls: 'warn' };
+    renderSpecial();
+  }finally{
+    SP_REPORT_BUSY = false;
+    setSpChatButtons(false);
   }
 }
 
@@ -5454,6 +5774,8 @@ document.getElementById('btnOpenSpecial').addEventListener('click', function(){ 
   let size = 2;
   let lastX = 0, lastY = 0;
   let minimized = false;
+  let strokes = [];        // 已完成笔画（用于撤销重绘，占内存极小）
+  let curStroke = null;    // 正在画的笔画
 
   // 初始定位：靠右下、不遮挡题目区（略高于悬浮按钮）
   function positionDefault(){
@@ -5464,22 +5786,41 @@ document.getElementById('btnOpenSpecial').addEventListener('click', function(){ 
     win.style.top = Math.max(8, H - h - 100) + 'px';
   }
 
-  // 初始化画布尺寸（跟随容器，处理 DPR 高清）
+  // 初始化画布尺寸（跟随容器，处理 DPR 高清）；之后按笔画重绘，撤销仍有效
   function resize(){
     const rect = stage.getBoundingClientRect();
     if(rect.width === 0 || rect.height === 0) return;
-    // 保存旧内容
-    const old = document.createElement('canvas');
-    old.width = canvas.width; old.height = canvas.height;
-    old.getContext('2d').drawImage(canvas, 0, 0);
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(rect.width * dpr);
     canvas.height = Math.round(rect.height * dpr);
+    redraw();
+  }
+
+  // 依据 strokes 重绘画布（撤销、清空、缩放后都走这里）
+  function redraw(){
+    const dpr = window.devicePixelRatio || 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    // 还原内容
-    ctx.drawImage(old, 0, 0, rect.width, rect.height);
+    strokes.forEach(function(st){
+      if(!st || !st.points || !st.points.length) return;
+      const col = st.tool === 'eraser' ? '#f5f6f8' : st.color;
+      const w = st.tool === 'eraser' ? st.size * 2.5 : st.size;
+      ctx.fillStyle = col;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = w;
+      const p0 = st.points[0];
+      ctx.beginPath();
+      ctx.arc(p0.x, p0.y, (st.tool === 'eraser' ? st.size * 2 : st.size) / 2, 0, Math.PI * 2);
+      ctx.fill();
+      if(st.points.length > 1){
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        for(let i = 1; i < st.points.length; i++) ctx.lineTo(st.points[i].x, st.points[i].y);
+        ctx.stroke();
+      }
+    });
   }
 
   function getPos(e){
@@ -5494,6 +5835,7 @@ document.getElementById('btnOpenSpecial').addEventListener('click', function(){ 
     drawing = true;
     const p = getPos(e);
     lastX = p.x; lastY = p.y;
+    curStroke = { tool: tool, color: color, size: size, points: [{ x: p.x, y: p.y }] };
     ctx.beginPath();
     ctx.arc(p.x, p.y, (tool==='eraser'?size*2:size)/2, 0, Math.PI*2);
     ctx.fillStyle = tool==='eraser' ? '#f5f6f8' : color;
@@ -5504,6 +5846,7 @@ document.getElementById('btnOpenSpecial').addEventListener('click', function(){ 
     if(!drawing) return;
     e.preventDefault();
     const p = getPos(e);
+    if(curStroke) curStroke.points.push({ x: p.x, y: p.y });
     ctx.beginPath();
     ctx.moveTo(lastX, lastY);
     ctx.lineTo(p.x, p.y);
@@ -5515,6 +5858,17 @@ document.getElementById('btnOpenSpecial').addEventListener('click', function(){ 
 
   function end(){
     drawing = false;
+    if(curStroke && curStroke.points.length){
+      strokes.push(curStroke);
+      if(strokes.length > 60) strokes = strokes.slice(-60); // 防内存膨胀
+    }
+    curStroke = null;
+  }
+
+  function undo(){
+    if(!strokes.length) return;
+    strokes.pop();
+    redraw();
   }
 
   // 鼠标事件
@@ -5609,8 +5963,11 @@ document.getElementById('btnOpenSpecial').addEventListener('click', function(){ 
 
   // 清空
   document.getElementById('scrClear').addEventListener('click', ()=>{
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    strokes = [];
+    redraw();
   });
+  // 撤销
+  document.getElementById('scrUndo').addEventListener('click', undo);
 
   // 窗口尺寸变化时重设画布（保留内容）
   window.addEventListener('resize', resize);
