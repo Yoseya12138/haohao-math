@@ -4529,21 +4529,24 @@ function loadSpecialProg(paper){
   let rawStr = null;
   try{ rawStr = localStorage.getItem(SPECIAL_PROG_KEY); }catch(e){ return freshSpecialProg(paper, null); }
   const raw = spSafeParse(rawStr || 'null');
-  if(raw && raw.ver === 1 && raw.paperId === paper.id && typeof raw.level === 'number' &&
-     raw.level >= 0 && raw.level < paper.levels.length){
+  // 同一份卷子的进度：尽量修复并保留 records/answers/history，绝不清空
+  if(raw && raw.ver === 1 && raw.paperId === paper.id){
     raw.records = (raw.records && typeof raw.records === 'object') ? raw.records : {};
     raw.answers = (raw.answers && typeof raw.answers === 'object') ? raw.answers : {};
     raw.history = Array.isArray(raw.history) ? raw.history.slice(-20) : [];
     raw.attempt = (raw.attempt | 0) || 1;
     raw.finished = !!raw.finished;
     raw.phase = (['ask','retry','done','explain','review','levelclear','finished'].indexOf(raw.phase) >= 0) ? raw.phase : 'ask';
-    if(raw.finished){ raw.phase = 'finished'; }
+    if(raw.finished) raw.phase = 'finished';
     raw.selected = (typeof raw.selected === 'number') ? raw.selected : null;
     raw.input = (typeof raw.input === 'string') ? raw.input : '';
     raw.wrongTries = raw.wrongTries | 0;
     raw.startedAt = raw.startedAt || Date.now();
-    const lv = paper.levels[raw.level];
-    if(raw.qi < 0 || raw.qi >= lv.qs.length) raw.qi = 0;
+    // 导航位置越界只归位，不动记录
+    const level = (typeof raw.level === 'number' && raw.level >= 0 && raw.level < paper.levels.length) ? raw.level : 0;
+    raw.level = level;
+    const lv = paper.levels[level];
+    if(typeof raw.qi !== 'number' || raw.qi < 0 || raw.qi >= lv.qs.length) raw.qi = 0;
     return raw;
   }
   return freshSpecialProg(paper, (raw && raw.paperId === paper.id) ? raw : null);
@@ -4644,7 +4647,7 @@ function openSpecial(){
   }
   SP_PAPER = paper;
   SP_PROG = loadSpecialProg(paper);
-  saveSpecialProg();
+  // 不再在打开时写回存储：避免任何“打开即覆盖进度”的路径（进度本已存在，改动时才保存）
   show('specialView');
   renderSpecial();
 }
@@ -4819,20 +4822,26 @@ function renderSpecialStage(){
         '<div class="sp-actions">' + prevBtnHtml + '<button class="btn btn-primary sp-btn-sm" id="spNextBtn">' + (lastQ ? '本关完成 · 领取过关' : '下一题') + '</button></div>' +
       '</div>';
   }else if(g.phase === 'review'){
-    const ans = (g.answers && g.answers[q.id]) || { sel: null, inp: '', ok: false };
+    const rec = g.records[q.id];
+    const ans = (g.answers && g.answers[q.id]) || null;
+    const ok = ans ? ans.ok : (rec === 'ok' || rec === 'hint');
+    const sel = ans ? ans.sel : null;
+    const inp = ans ? ans.inp : '';
     if(q.opts && q.opts.length){
-      bodyHtml = spOptsHtml(q, { locked: true, selected: ans.sel, reveal: true });
+      bodyHtml = spOptsHtml(q, { locked: true, selected: sel, reveal: true });
     }else{
-      bodyHtml = '<input class="input-opt sp-input" type="text" value="' + escHtml(ans.inp || '') + '" disabled>';
+      bodyHtml = '<input class="input-opt sp-input" type="text" value="' + escHtml(inp) + '" disabled>';
     }
     let ansLine;
     if(q.opts && q.opts.length){
-      ansLine = '<b>你的答案：</b>' + escHtml((ans.sel == null) ? '未作答' : (keys[ans.sel] || (ans.sel + 1))) + '　·　<b>正确答案：</b>' + escHtml(keys[q.ans] || (q.ans + 1));
+      const yourTxt = (sel == null) ? (ans ? '未作答' : '（旧记录未保存具体选项）') : (keys[sel] || (sel + 1));
+      ansLine = '<b>你的答案：</b>' + escHtml(yourTxt) + '　·　<b>正确答案：</b>' + escHtml(keys[q.ans] || (q.ans + 1));
     }else{
-      ansLine = '<b>你的答案：</b>' + escHtml((ans.inp == null || ans.inp === '') ? '未作答' : ('“' + ans.inp + '”')) + '　·　<b>正确答案：</b>' + spMath(q.ans);
+      const yourTxt = (inp == null || inp === '') ? (ans ? '未作答' : '（旧记录未保存具体答案）') : ('“' + inp + '”');
+      ansLine = '<b>你的答案：</b>' + escHtml(yourTxt) + '　·　<b>正确答案：</b>' + spMath(q.ans);
     }
-    const okCls = ans.ok ? 'ok' : 'warn';
-    const okTitle = ans.ok ? '✅ 这道题你之前答对了' : '✗ 这道题你之前答错了';
+    const okCls = ok ? 'ok' : 'warn';
+    const okTitle = ok ? '✅ 这道题你之前答对了' : '✗ 这道题你之前答错了';
     fbHtml =
       '<div class="sp-feedback ' + okCls + '" style="margin-top:14px">' +
         '<div class="sp-fb-title">' + okTitle + '</div>' +
@@ -5067,13 +5076,13 @@ function spGoNextLevel(){
 }
 
 /* ---- 上一题（支持跨关回退，便于复习） ---- */
-/* 导航到某题时决定显示态：已做过的显示回顾，未做的回到作答态 */
+/* 导航到某题时决定显示态：只要有做题记录就显示回顾，未做的回到作答态 */
 function spSettlePhase(q){
   const g = SP_PROG;
-  const ans = (g.answers && g.answers[q.id]);
-  if(ans && g.records[q.id]){
-    g.selected = (ans.sel == null ? null : ans.sel);
-    g.input = (ans.inp == null ? '' : ans.inp);
+  if(g.records && g.records[q.id]){
+    const ans = (g.answers && g.answers[q.id]);
+    g.selected = (ans && ans.sel != null) ? ans.sel : null;
+    g.input = (ans && ans.inp != null) ? ans.inp : '';
     g.wrongTries = 0;
     g.phase = 'review';
   }else{
